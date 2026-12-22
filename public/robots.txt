@@ -329,3 +329,4 @@ Disallow: /*/empreses?
 
 # Sitemap dinámico (generado desde Supabase con todas las empresas)
 Sitemap: https://web.opynio.com/sitemap.xml
+Sitemap: https://web.opynio.com/blog/sitemap.xml

@@ -118,16 +118,17 @@ export async function trackMetaEvent(
   return eventId;
 }
 
-// Registro completado (issue #18): CompleteRegistration con el tipo en
-// content_name ('user' o 'business'), una sola vez por cuenta y tipo en este
-// navegador (utils/registrationOnce.ts). Mismo event_id en pixel y CAPI.
+// Registro completado: CompleteRegistration con el tipo en content_name ('user'
+// o 'business'), una sola vez por cuenta en este navegador
+// (utils/registrationOnce.ts). Mismo event_id en pixel y CAPI. Sin
+// consentimiento ni se envia ni se gasta la marca.
 export function trackCompleteRegistration(
   kind: RegistrationKind,
   account: { id?: string | null; email?: string | null }
 ): void {
-  if (!account.id || !claimRegistrationEvent(kind, account.id)) return;
+  if (!account.id || !hasMarketingConsent() || !claimRegistrationEvent(account.id)) return;
   void trackMetaEvent('CompleteRegistration', {
-    eventId: registrationEventId(kind, account.id),
+    eventId: registrationEventId(account.id),
     userData: {
       email: account.email ? account.email.trim().toLowerCase() : null,
       external_id: account.id,

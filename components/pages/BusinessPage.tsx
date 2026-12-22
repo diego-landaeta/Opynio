@@ -34,6 +34,10 @@ const PAGE_SIZE = 20; // Reduced from 50 for better performance
 // Si la carga de la ficha no termina en este tiempo se muestra un error con
 // "Reintentar" en vez de dejar el spinner para siempre.
 const FICHA_TIMEOUT_MS = 15000;
+const esperar = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
+// Un fallo pasajero de datos no debe dejar la ficha sin cargar: un reintento a 1,5 s.
+const conReintento = <T,>(pedir: () => Promise<T>): Promise<T> =>
+    pedir().catch(() => esperar(1500).then(pedir));
 // Normaliza una ruta para compararla: sin barra final y decodificada.
 const normalizarRuta = (p: string) => {
     const sinBarra = p.replace(/\/+$/, '');
@@ -1057,6 +1061,29 @@ const BusinessPage: React.FC = () => {
             // Una carga anterior (otra URL, reintento, tiempo agotado) ni pinta ni redirige.
             if (!vigente()) return;
 
+            // getBusinessBySlug devuelve null tanto si la empresa no existe como si
+            // la consulta falla. Antes de responder 404 se confirma por slug, sin
+            // cache y con hasta 3 intentos: si todos fallan es un error de carga
+            // (Reintentar, 503 para el prerender), no un 404.
+            if (!businessData && !isUuid) {
+                const esperas = [0, 1500, 3000];
+                for (const [intento, ms] of esperas.entries()) {
+                    if (ms) await esperar(ms);
+                    if (!vigente()) return;
+                    const { data, error: errorSlug } = await supabase
+                        .from('businesses')
+                        .select('*')
+                        .eq('slug', decodedIdentifier.toLowerCase())
+                        .maybeSingle();
+                    if (!errorSlug) {
+                        businessData = data;
+                        break;
+                    }
+                    if (intento === esperas.length - 1) throw errorSlug;
+                }
+                if (!vigente()) return;
+            }
+
             if (!businessData) {
                 setError('businessPage.businessNotFound');
                 return;
@@ -1121,8 +1148,8 @@ const BusinessPage: React.FC = () => {
             // --- FIN URL CANONICA ---
 
             const [distribution, counts] = await Promise.all([
-                getReviewRatingDistribution(businessData.id),
-                getReviewSourceCounts(businessData.id)
+                conReintento(() => getReviewRatingDistribution(businessData.id)),
+                conReintento(() => getReviewSourceCounts(businessData.id))
             ]);
             if (!vigente()) return;
             setBusiness(businessData);
@@ -1278,12 +1305,13 @@ const BusinessPage: React.FC = () => {
         });
     }, [business?.id, business?.name, user?.email, user?.id]);
 
-    // La carga fallo o tardo demasiado: nunca spinner infinito. noindex para
-    // que un buscador no guarde este estado como si fuera la ficha.
+    // La carga fallo o tardo demasiado: nunca spinner infinito. Sin <Meta noindex>
+    // a proposito: el prerender convierte «noindex, nofollow» en un 404. Con
+    // prerender-status-code responde 503 y el buscador vuelve mas tarde.
     if (loadFailed) {
         return (
             <>
-                <Meta title={t('businessPage.fichaLoadErrorTitle')} description={t('businessPage.fichaLoadErrorMessage')} noindex />
+                <meta name="prerender-status-code" content="503" />
                 <div role="alert" className="max-w-md mx-auto my-12 sm:my-16 text-center bg-white dark:bg-zinc-800 p-6 sm:p-8 rounded-xl shadow-lg border border-gray-200 dark:border-zinc-700">
                     <div className="text-3xl sm:text-4xl text-gray-300 dark:text-gray-600 mb-3">
                         <i className="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
