@@ -96,6 +96,18 @@ try{if(localStorage.getItem('opynio_cookie_consent')==='granted')window.opynioLo
 }
 </script>
 
+  <style>
+/* CLS móvil: el pie de página ya no salta mientras carga el contenido (22/12/2026) */
+#root main{min-height:100vh}
+#root header .xl\:hidden.flex.items-center{min-height:40px}
+/* Aviso de cookies centrado con fondo oscuro (22/12/2026). No se aplica en la página de privacidad (#cookies), para que se pueda leer. */
+html:has([aria-labelledby="cookie-banner-title"]):not(:has(#cookies)){overflow:hidden}
+html:has([aria-labelledby="cookie-banner-title"]):not(:has(#cookies)) body::before{content:"";position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:58}
+html:not(:has(#cookies)) [role="region"][aria-labelledby="cookie-banner-title"]{inset:0;margin:auto;width:calc(100% - 32px);max-width:440px;height:fit-content;max-height:calc(100% - 32px);overflow:auto;padding:24px;z-index:59}
+html:not(:has(#cookies)) [aria-labelledby="cookie-banner-title"] h2{font-size:20px;margin-bottom:12px}
+html:not(:has(#cookies)) [aria-labelledby="cookie-banner-title"] p{font-size:15px;line-height:1.5;margin-bottom:18px}
+html:not(:has(#cookies)) [aria-labelledby="cookie-banner-title"] .flex-1{padding:12px;font-size:16px}
+  </style>
 </head>
 <body>
     <!-- Sin <noscript> del Meta Pixel: sin JavaScript no se puede pedir consentimiento. -->
