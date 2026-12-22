@@ -117,22 +117,15 @@ const RegisterPage: React.FC = () => {
         }
 
         try {
+            let signUpData: Awaited<ReturnType<typeof signUpUser>>;
             console.log('[signup] handleSubmit start', { registerType, email: formData.email });
             if (registerType === 'user') {
                 if (!formData.name.trim() || !formData.username) {
                     setError(t('registerPage.allFieldsRequiredError'));
                     return;
                 }
-                const signUpData = await signUpUser(formData.email, formData.password, formData.name, formData.username);
+                signUpData = await signUpUser(formData.email, formData.password, formData.name, formData.username);
                 console.log('[signup] user signup completed');
-                // Registro completado de usuario (issue #18): solo si la cuenta es
-                // nueva (con un correo ya registrado Supabase no da error, devuelve
-                // un usuario sin identidades) y una vez por cuenta. A Meta el
-                // correo en crudo normalizado: escapeHtml cambiaba ' o & por
-                // entidades y el hash ya no coincidia.
-                if (isNewSignUp(signUpData)) {
-                    trackCompleteRegistration('user', { id: signUpData.user?.id, email: formData.email });
-                }
             } else {
                  if (!formData.name.trim() || !formData.username || !formData.businessName) {
                     setError(t('registerPage.allFieldsRequiredError'));
@@ -179,7 +172,7 @@ const RegisterPage: React.FC = () => {
                     country: formData.country,
                 });
 
-                await signUpBusiness(
+                signUpData = await signUpBusiness(
                     formData.email,
                     formData.password,
                     businessNameLimpio,
@@ -188,8 +181,14 @@ const RegisterPage: React.FC = () => {
                     formData.name,
                 );
                 console.log('[signup] business signup completed (email confirmation pending)');
-                // Sin evento de registro aqui: la empresa aun no existe. Se lanza
-                // al terminar el asistente (CompleteBusinessRegistrationPage).
+            }
+            // Registro completado, de usuario o de empresa: solo si la cuenta es
+            // nueva (con un correo ya registrado Supabase no da error, devuelve
+            // un usuario sin identidades) y una vez por cuenta. A Meta el correo
+            // en crudo normalizado: escapeHtml cambiaba ' o & por entidades y el
+            // hash ya no coincidia.
+            if (isNewSignUp(signUpData)) {
+                trackCompleteRegistration(registerType, { id: signUpData.user?.id, email: formData.email });
             }
             setSuccess(true);
         } catch (err: any) {
