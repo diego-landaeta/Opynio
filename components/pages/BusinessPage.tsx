@@ -34,6 +34,9 @@ const PAGE_SIZE = 20; // Reduced from 50 for better performance
 // Si la carga de la ficha no termina en este tiempo se muestra un error con
 // "Reintentar" en vez de dejar el spinner para siempre.
 const FICHA_TIMEOUT_MS = 15000;
+// Lo que la ficha espera a sus productos antes de pintarse. Si tardan mas, se
+// pinta sin ellos y entran despues.
+const PRODUCTOS_ESPERA_MS = 2500;
 const esperar = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 // Un fallo pasajero de datos no debe dejar la ficha sin cargar: un reintento a 1,5 s.
 const conReintento = <T,>(pedir: () => Promise<T>): Promise<T> =>
@@ -293,6 +296,8 @@ const BusinessPage: React.FC = () => {
     const [reviews, setReviews] = useState<Review[]>([]);
     // Productos de la empresa con nota propia. 'all' = la ficha entera.
     const [products, setProducts] = useState<any[]>([]);
+    // Empresa cuyos productos ya llegaron con la carga de la ficha.
+    const productosCargadosDeRef = useRef<string | null>(null);
     const [productFilter, setProductFilter] = useState<string>('all');
     const reviewsSectionRef = useRef<HTMLDivElement>(null);
     // El producto elegido, si lo hay: lo usa el titulo de la lista.
@@ -1147,11 +1152,20 @@ const BusinessPage: React.FC = () => {
             }
             // --- FIN URL CANONICA ---
 
-            const [distribution, counts] = await Promise.all([
+            // Los productos se piden con el resto y se pintan a la vez: al llegar
+            // despues empujaban la ficha hacia abajo (CLS en movil).
+            const productosDeLaFicha = Promise.race([
+                getPublicBusinessProducts(businessData.id).then(list => list.filter(p => p.is_active)).catch(() => null),
+                esperar(PRODUCTOS_ESPERA_MS).then(() => null),
+            ]);
+            const [distribution, counts, productos] = await Promise.all([
                 conReintento(() => getReviewRatingDistribution(businessData.id)),
-                conReintento(() => getReviewSourceCounts(businessData.id))
+                conReintento(() => getReviewSourceCounts(businessData.id)),
+                productosDeLaFicha
             ]);
             if (!vigente()) return;
+            productosCargadosDeRef.current = productos ? businessData.id : null;
+            setProducts(productos ?? []);
             setBusiness(businessData);
             setRatingDistribution(distribution);
             setSourceCounts(counts);
@@ -1226,6 +1240,8 @@ const BusinessPage: React.FC = () => {
         // Otra empresa (la pagina no se desmonta al ir de una ficha a otra):
         // el producto elegido en la anterior aqui no existe y dejaria la lista vacia.
         setProductFilter('all');
+        // Ya vinieron con la ficha: no se vacian ni se piden otra vez.
+        if (business?.id && productosCargadosDeRef.current === business.id) return;
         setProducts([]);
         if (!business?.id) return;
         let cancelled = false;
