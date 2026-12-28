@@ -1,5 +1,5 @@
 /**
- * Opynio Widget Loader v6.11.0
+ * Opynio Widget Loader v6.11.1
  * External script for embedding Opynio review widgets
  * Usage: <script src="https://web.opynio.com/widget.js" async></script>
  *        <div class="opynio-widget" data-business-id="UUID" data-type="badge" data-theme="light"></div>
@@ -45,6 +45,7 @@
  *    barra lateral, encima de las tarjetas en cuadricula y muro) y el nombre
  *    del producto solo sale en su tooltip. El widget conserva el nombre de la
  *    empresa, que tambien arregla el enlace de empresas sin slug.
+ *  - v6.11.1: los datos se piden a la copia de web.opynio.com; si falla, a Supabase
  *  - v6.11.0: tipo nuevo data-type="testimonials": seccion completa para la web
  *    (nota, 3 resenas, banda de verificacion y boton a la ficha), sin caja
  *    exterior y con carrusel en huecos estrechos. Los 9 tipos anteriores no cambian.
@@ -81,7 +82,7 @@
     // Version de ESTE fichero. Tiene que coincidir con la cabecera de arriba,
     // con EMBED_VERSION (widgetShared.ts) y con la del widget-proxy.
     // `npm run check:widget` lo comprueba; no te fies de la memoria.
-    var WIDGET_VERSION = 'v6.11.0';
+    var WIDGET_VERSION = 'v6.11.1';
 
     // URL desde la que se cargo este script. Hace falta para poder recargarse a
     // si mismo si el servidor esta sirviendo una version mas nueva.
@@ -96,7 +97,11 @@
     window.OpynioWidgetLoaded = true;
 
     // Configuration
-    var API_URL = 'https://hvtrrhxeqrsnjxhngdsj.supabase.co/functions/v1/widget-proxy';
+    // Los datos se piden a la copia de nuestro servidor (nginx, 1 hora): pedirlos
+    // siempre a Supabase agotaba su cuota de salida. Si la copia no responde, o la
+    // CSP de la web no la permite, se va a Supabase directamente.
+    var API_URL = 'https://web.opynio.com/widget-api';
+    var API_URL_RESPALDO = 'https://hvtrrhxeqrsnjxhngdsj.supabase.co/functions/v1/widget-proxy';
     var API_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh2dHJyaHhlcXJzbmp4aG5nZHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ2ODU4MjAsImV4cCI6MjA3MDI2MTgyMH0.9pkukI3fhJ3ce8RQyyrD88mZ7oEk7VcmYLQCvgE07vU';
     var BASE_URL = 'https://web.opynio.com';
 
@@ -1222,11 +1227,13 @@
         ]);
     }
 
-    // Fallo pasajero (red, timeout o 5xx del proxy): se reintenta y, si persiste,
+    // Fallo pasajero (red, timeout, 5xx o cuota agotada: 402/429): se reintenta
+    // en Supabase directamente y, si persiste,
     // no se ensena al visitante. Los errores de configuracion si se ven.
     function isTransientError(err) {
         return !!err && (err.name === 'AbortError' || err.name === 'TypeError'
-            || err.message === 'timeout' || (err.status >= 500));
+            || err.message === 'timeout' || err.status === 402 || err.status === 429
+            || (err.status >= 500));
     }
 
     async function fetchDataWithRetry(businessId, productId) {
@@ -1234,16 +1241,16 @@
             return await fetchData(businessId, productId);
         } catch (err) {
             if (!isTransientError(err)) throw err;
-            await new Promise(function (resolve) { setTimeout(resolve, 1500); });
-            return await fetchData(businessId, productId);
+            await new Promise(function (resolve) { setTimeout(resolve, 500); });
+            return await fetchData(businessId, productId, API_URL_RESPALDO);
         }
     }
 
     // Fetch widget data
-    async function fetchData(businessId, productId) {
+    async function fetchData(businessId, productId, url) {
         var payload = { businessId: businessId };
         if (productId) payload.productId = productId;
-        var response = await fetchWithTimeout(API_URL, {
+        var response = await fetchWithTimeout(url || API_URL, {
             method: 'POST',
             headers: { 'apikey': API_KEY, 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
