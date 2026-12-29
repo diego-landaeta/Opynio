@@ -41,33 +41,40 @@ Si falta un fichero, si el servidor no contesta o si nginx no valida, el comando
 | # | Paso | Tiempo |
 | --- | --- | --- |
 | 1 | `touch /var/www/web.opynio.com/mantenimiento/ON`: la web enseña el aviso; el widget sigue con su copia | 1 s |
-| 2 | En la nube, `tareas-parar.sql` y después `nube-solo-lectura.sql` | sin medir |
-| 3 | Copia de la base desde el servidor, con `pg_dump -Fc` | **57 s** |
-| 4 | Copia de los archivos (son 6) | unos segundos |
-| 5 | Base nueva y `ensayo/cargar.sh` | **1 min 43 s** |
-| 6 | Secretos de Vault, `direcciones-guardadas.sql` y `tareas-programadas.sql` (nacen paradas) | unos segundos |
-| 7 | `docker compose up -d --wait` y `ensayo/archivos.mjs` | **1 min 2 s** |
-| 8 | `ensayo/comparar.sql` en los dos lados: idénticos | **10 s** |
-| 9 | `ensayo/probar.mjs` | **12 s** |
-| 10 | Apuntar la hora del corte y `cambiar-origen.sh vps` | **1,3 s** |
-| 11 | En Stripe, activar el webhook nuevo y desactivar el viejo | a mano |
-| 12 | Con la web aún en mantenimiento, el equipo prueba entrar, Google, una reseña, un correo y un pago | 10 min |
-| 13 | `tareas-encender.sql` en el servidor y quitar `mantenimiento/ON` | 1 s |
+| 2 | En la nube, `tareas-parar.sql`, `nube-1-solo-lectura.sql` y `nube-2-cortar.sql`, de uno en uno | **4 s** |
+| 3 | `comprobar-corte.mjs` contra la nube: una cuenta, un archivo y una reseña tienen que dar error 10 s seguidos. **Si no sale «Se puede copiar», no se sigue** | **16 s** |
+| 4 | Copia de la base desde el servidor, con `pg_dump -Fc` | **57 s** |
+| 5 | Copia de los archivos (son 6) | unos segundos |
+| 6 | Base nueva y `ensayo/cargar.sh` | **1 min 43 s** |
+| 7 | Secretos de Vault, `direcciones-guardadas.sql` y `tareas-programadas.sql` (nacen paradas) | unos segundos |
+| 8 | `docker compose up -d --wait` y `ensayo/archivos.mjs` | **1 min 2 s** |
+| 9 | `ensayo/comparar.sql` en los dos lados: idénticos | **10 s** |
+| 10 | `ensayo/probar.mjs` | **12 s** |
+| 11 | Apuntar la hora del corte y `cambiar-origen.sh vps` | **1,3 s** |
+| 12 | En Stripe, activar el webhook nuevo y desactivar el viejo | a mano |
+| 13 | Con la web aún en mantenimiento, el equipo prueba entrar, Google, una reseña, un correo y un pago | 10 min |
+| 14 | `tareas-encender.sql` en el servidor y quitar `mantenimiento/ON` | 1 s |
 
-Las máquinas suman unos **5 minutos y medio**. Con lo que se hace a mano y las pruebas, contar con **30 minutos** de aviso en la web.
+Las máquinas suman unos **6 minutos**. Con lo que se hace a mano y las pruebas, contar con **30 minutos** de aviso en la web.
 
 `comparar.sql` va antes que `probar.mjs`, que crea y borra una cuenta de prueba.
+
+### Por qué la nube se cierra con dos candados
+
+- La base en solo lectura vale para Auth, Storage y quien entre directo, pero solo en conexiones nuevas: por eso `nube-2-cortar.sql` corta las abiertas. `postgres` tiene permiso para cortar todas menos las de `supabase_admin`, que son de la plataforma.
+- La API de datos (PostgREST) abre cada escritura pidiendo «lectura y escritura», y eso se salta el solo lectura de la base. Va aparte, con una función que se ejecuta antes de cada petición y la deja en solo lectura. Tarda unos segundos en hacer efecto, y de ahí la comprobación.
+- Leer funciona todo el rato: ni la web ni los widgets se quedan sin datos.
 
 ## Vuelta atrás
 
 | # | Paso | Tiempo |
 | --- | --- | --- |
 | 1 | `cambiar-origen.sh nube` | **1,1 s** |
-| 2 | En la nube, `nube-abrir.sql` y `tareas-encender.sql`; en el servidor, `tareas-parar.sql` | sin medir |
+| 2 | En la nube, `nube-abrir.sql`, `nube-2-cortar.sql` y `tareas-encender.sql`; en el servidor, `tareas-parar.sql` | **3 s** |
 | 3 | En Stripe, activar el webhook viejo y desactivar el nuevo | a mano |
 | 4 | `touch /var/www/api.opynio.com/CERRADO` | 1 s |
 
-- **Antes del paso 13 no se pierde nada**: la web estaba en mantenimiento. Es el momento de decidir.
+- **Antes del paso 14 no se pierde nada**: la web estaba en mantenimiento. Es el momento de decidir.
 - **Después, lo escrito en el servidor no pasa solo a la nube.** `escrito-desde.sql` dice cuántas filas hay de cada tabla desde la hora del corte. Si hay reseñas, altas o pagos, se pasan a mano antes de volver.
 - Los avisos que Stripe no pudo entregar se reenvían desde su panel.
 - Quien tenga la sesión abierta sigue dentro al cambiar: se conserva el nombre con el que el navegador la guarda y el servidor firma con la misma clave. Al volver atrás, a quien haya entrado o renovado la sesión en el servidor nuevo le tocará entrar otra vez.
@@ -79,5 +86,6 @@ Las máquinas suman unos **5 minutos y medio**. Con lo que se hace a mano y las 
 - La web compilada con `api.opynio.com`, contra los datos del ensayo, a 1280 y 375 px: portada, buscador, empresas y acceso. Ninguna petición a la nube y ningún error.
 - El mapa del sitio, igual en los dos lados: 1.386 direcciones. La nube tardó 6,2 s y el servidor 0,5 s.
 - Los SQL del servidor nuevo, en el ensayo, dentro de una transacción que se deshace.
+- El cierre de la nube, en el ensayo, con `prueba/probar-corte.sh`: 15 clientes creando cuentas, subiendo archivos y guardando datos sin parar mientras se congela y se abre. Desde el visto bueno de la comprobación no entró nada, las lecturas no fallaron ni una vez y el ensayo quedó como estaba.
 
-**Sin probar:** los dos SQL que se ejecutan en la nube, entrar con Google, un correo y un pago.
+**Sin probar:** los SQL del cierre en la propia nube (solo en el ensayo; allí se ha mirado, sin escribir, que `postgres` es dueño de la base y puede cortar conexiones), entrar con Google, un correo y un pago.
