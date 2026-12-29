@@ -25,12 +25,26 @@ import type { NotificationAction } from '../../../contexts/NotificationContext';
 import { businessUrlId } from '../../../utils/slugify';
 
 
+/** «minegocio.com» -> «https://minegocio.com». Undefined si está vacía o no es una web. */
+const webConEsquema = (valor: string): string | undefined => {
+    const v = valor.trim();
+    if (!v) return undefined;
+    try {
+        const url = new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`);
+        return url.hostname.includes('.') && !url.username ? url.href : undefined;
+    } catch {
+        return undefined;
+    }
+};
+
 const CompleteBusinessRegistrationPage: React.FC = () => {
     const [businessName, setBusinessName] = useState('');
     const [businessCountry, setBusinessCountry] = useState('ES');
     const [businessCategory, setBusinessCategory] = useState('');
     const [businessDescription, setBusinessDescription] = useState('');
     const [businessMapsUrl, setBusinessMapsUrl] = useState('');
+    const [businessPhone, setBusinessPhone] = useState('');
+    const [businessWebsite, setBusinessWebsite] = useState('');
     const [wizardStep, setWizardStep] = useState<'business' | 'personalization'>('business');
     const [loading, setLoading] = useState(false);
     // Comprobando si el nombre ya existe (paso 1): evita doble envio y deja el boton en espera.
@@ -162,6 +176,8 @@ const CompleteBusinessRegistrationPage: React.FC = () => {
                 category: businessCategory.trim() || 'Sectores Emergentes y Otros', // "General" no es una categoria (se veia cruda)
                 description: businessDescription.trim() || undefined,
                 google_maps_url: businessMapsUrl.trim() || undefined,
+                contact_phone: businessPhone.trim() || undefined,
+                website_url: webConEsquema(businessWebsite),
             });
             localStorage.removeItem('opynio_pending_business_data');
             localStorage.removeItem('opynio_business_signup_flow');
@@ -557,6 +573,48 @@ const CompleteBusinessRegistrationPage: React.FC = () => {
                                                     <span className={businessDescription.length > 240 ? 'text-amber-600 dark:text-amber-400 font-semibold' : ''}>
                                                         {businessDescription.length}/280
                                                     </span>
+                                                </div>
+                                            </div>
+
+                                            {/* Teléfono */}
+                                            <div>
+                                                <label htmlFor="businessPhone" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                                    {t('editBusiness.publicContactPhone')}
+                                                    <span className="ml-2 text-xs font-normal text-gray-400">{t('businessWizard.optional')}</span>
+                                                </label>
+                                                <div className="relative group">
+                                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 group-focus-within:text-brand-green transition-colors pointer-events-none">
+                                                        <i className="fa-solid fa-phone"></i>
+                                                    </span>
+                                                    <input
+                                                        id="businessPhone"
+                                                        type="tel" autoComplete="tel" maxLength={30}
+                                                        value={businessPhone}
+                                                        onChange={(e) => setBusinessPhone(e.target.value)}
+                                                        placeholder={t('editBusiness.publicContactPhonePlaceholder')}
+                                                        className="w-full pl-11 pr-3 py-3.5 text-sm border border-gray-300 dark:border-zinc-600 rounded-xl bg-white dark:bg-zinc-900/40 text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:ring-2 focus:ring-brand-green focus:border-transparent transition-all"
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            {/* Web */}
+                                            <div>
+                                                <label htmlFor="businessWebsite" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                                    {t('editBusiness.website')}
+                                                    <span className="ml-2 text-xs font-normal text-gray-400">{t('businessWizard.optional')}</span>
+                                                </label>
+                                                <div className="relative group">
+                                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 group-focus-within:text-brand-green transition-colors pointer-events-none">
+                                                        <i className="fa-solid fa-globe"></i>
+                                                    </span>
+                                                    <input
+                                                        id="businessWebsite"
+                                                        type="text" inputMode="url" autoComplete="url" pattern="\s*(https?://)?[^\s@\/]+\.[^\s@]+\s*" title="https://www.minegocio.com"
+                                                        value={businessWebsite}
+                                                        onChange={(e) => setBusinessWebsite(e.target.value)}
+                                                        placeholder={t('editBusiness.websitePlaceholder')}
+                                                        className="w-full pl-11 pr-3 py-3.5 text-sm border border-gray-300 dark:border-zinc-600 rounded-xl bg-white dark:bg-zinc-900/40 text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:ring-2 focus:ring-brand-green focus:border-transparent transition-all"
+                                                    />
                                                 </div>
                                             </div>
 
