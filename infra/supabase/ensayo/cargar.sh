@@ -9,7 +9,11 @@ copia="${1:?falta la carpeta de la copia}"
 sql() { docker compose exec -T db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -qAt "$@"; }
 restaura() { docker compose exec -T db sh -c "PGOPTIONS='${2:-}' pg_restore -U supabase_admin -d postgres --exit-on-error -L /tmp/copia/$1 /tmp/copia/base.dump"; }
 
+# Storage crea aquí sus tablas. Con su tope de siempre (0,10) tarda más de un minuto: se le sube solo para esto.
+docker compose up -d db auth storage
+docker update --cpus 0.5 "$(docker compose ps -q storage)" >/dev/null
 docker compose up -d --wait db auth storage
+docker update --cpus 0.1 "$(docker compose ps -q storage)" >/dev/null
 [ "$(sql -c "select count(*) from pg_class where relnamespace='public'::regnamespace and relkind='r'")" = 0 ] || { echo 'La base ya tiene tablas en public: esto solo se hace sobre una base nueva.'; exit 1; }
 docker compose stop auth storage
 

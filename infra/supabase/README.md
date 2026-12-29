@@ -61,10 +61,10 @@ La copia es una carpeta con `opynio-completa.dump` (`pg_dump -Fc` de toda la bas
 2. `bash ensayo/cargar.sh <copia>`: sobre una base nueva, carga accesos, esquema y datos. No carga las tareas programadas (llaman a la producción actual) ni Vault (cifrado con la clave del otro proyecto).
 3. `docker compose up -d --wait` y `node ensayo/archivos.mjs <copia>`.
 4. `ensayo/comparar.sql` en los dos lados: la salida tiene que ser idéntica. **Mirar sobre todo las líneas `ejecuta`**: una base nueva abre por defecto a cualquiera las funciones que se cargan en ella, y ahí se ve. `cargar.sh` ya lo evita.
-5. `node ensayo/probar.mjs`: lectura anónima, alta y acceso, permisos, aviso en vivo, archivos, funciones y rutas cerradas.
+5. `node ensayo/probar.mjs` (en el servidor, que lleva Node 20: `node --experimental-websocket ensayo/probar.mjs`): lectura anónima, alta y acceso, permisos, aviso en vivo, archivos, funciones y rutas cerradas.
 6. Al acabar, `docker compose down -v` borra los datos.
 
-Hecho en local el 29/12/2026 con la copia de ese día: carga sin errores en algo más de un minuto, comparación idéntica y todas las pruebas bien.
+Hecho en local y en el servidor el 29/12/2026, con la copia de ese día: carga sin errores en menos de un minuto, comparación idéntica en sus 593 líneas y las 22 pruebas bien.
 
 Sin probar: entrar con Google, un cobro y un correo de verdad. En el ensayo van apagados.
 

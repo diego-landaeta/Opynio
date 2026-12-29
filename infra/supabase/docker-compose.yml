@@ -185,7 +185,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 10s
+      # Con la base recién creada hace antes sus 84 migraciones: tarda más de un minuto.
+      start_period: 240s
     environment:
       ANON_KEY: ${ANON_KEY:?}
       SERVICE_KEY: ${SERVICE_ROLE_KEY:?}
