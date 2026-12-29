@@ -64,7 +64,7 @@ deshacer() {
   echo "Algo ha fallado: se deja como estaba ($antes)." >&2
   poner_enlace "$antes"; poner_web "$antes"
   [ "$cerrada" = si ] && touch "$CERRADO"
-  nginx -t 2>/dev/null && nginx -s reload
+  nginx -t 2>/dev/null && nginx -s reload && sleep 1
   exit 1
 }
 trap deshacer ERR
@@ -75,7 +75,8 @@ nginx -t 2>/dev/null
 nginx -s reload
 poner_web "$destino"
 sleep 1
-curl -fsS --max-time 30 "$WEB/sitemap.xml" | grep -q '<loc>'
+# grep -c y no -q: -q corta a la primera línea, curl falla al seguir escribiendo y con pipefail parecería una avería.
+curl -fsS --max-time 30 "$WEB/sitemap.xml" | grep -c '<loc>' >/dev/null
 curl -fsS --max-time 10 "$WEB/widget.js" | cmp -s - "$DIST/widget.js"
 trap - ERR
 echo "Hecho: de $antes a $destino en $(( ($(date +%s%N) - inicio) / 1000000 )) ms, comprobación incluida."

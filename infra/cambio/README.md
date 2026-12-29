@@ -43,19 +43,19 @@ Si falta un fichero, si el servidor no contesta o si nginx no valida, el comando
 | 1 | `touch /var/www/web.opynio.com/mantenimiento/ON`: la web enseña el aviso; el widget sigue con su copia | 1 s |
 | 2 | En la nube, `tareas-parar.sql`, `nube-1-solo-lectura.sql` y `nube-2-cortar.sql`, de uno en uno | **4 s** |
 | 3 | `comprobar-corte.mjs` contra la nube: una cuenta, un archivo y una reseña tienen que dar error 10 s seguidos. **Si no sale «Se puede copiar», no se sigue** | **16 s** |
-| 4 | Copia de la base desde el servidor, con `pg_dump -Fc` | **57 s** |
-| 5 | Copia de los archivos (son 6) | unos segundos |
-| 6 | Base nueva y `ensayo/cargar.sh` | **1 min 43 s** |
+| 4 | Copia de la base desde el servidor, con `pg_dump -Fc`. La clave temporal de la nube dura 5 minutos: da para la copia y para comparar (paso 9), pero si algo se alarga hay que pedir otra | **61 s** |
+| 5 | Copia de los archivos (son 6) | **14 s** |
+| 6 | Base nueva y `ensayo/cargar.sh` | **47 s** |
 | 7 | Secretos de Vault, `direcciones-guardadas.sql` y `tareas-programadas.sql` (nacen paradas) | unos segundos |
 | 8 | `docker compose up -d --wait` y `ensayo/archivos.mjs` | **1 min 2 s** |
-| 9 | `ensayo/comparar.sql` en los dos lados: idénticos | **10 s** |
-| 10 | `ensayo/probar.mjs` | **12 s** |
-| 11 | Apuntar la hora del corte y `cambiar-origen.sh vps` | **1,3 s** |
+| 9 | `ensayo/comparar.sql` en los dos lados: idénticos | **4 s** |
+| 10 | `node --experimental-websocket ensayo/probar.mjs` (el servidor lleva Node 20) | **8 s** |
+| 11 | Apuntar la hora del corte y `cambiar-origen.sh vps` | **1,6 s** |
 | 12 | En Stripe, activar el webhook nuevo y desactivar el viejo | a mano |
 | 13 | Con la web aún en mantenimiento, el equipo prueba entrar, Google, una reseña, un correo y un pago | 10 min |
 | 14 | `tareas-encender.sql` en el servidor y quitar `mantenimiento/ON` | 1 s |
 
-Las máquinas suman unos **6 minutos**. Con lo que se hace a mano y las pruebas, contar con **30 minutos** de aviso en la web.
+Las máquinas suman unos **4 minutos**. Con lo que se hace a mano y las pruebas, contar con **30 minutos** de aviso en la web.
 
 `comparar.sql` va antes que `probar.mjs`, que crea y borra una cuenta de prueba.
 
