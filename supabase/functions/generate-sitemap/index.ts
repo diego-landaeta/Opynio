@@ -162,6 +162,31 @@ async function fetchAllRows<T>(
   throw new Error(`fetchAllRows: mas de ${MAX_PAGES} paginas, se aborta`);
 }
 
+// Fuera del sitemap las fichas sin reseñas Y casi sin descripcion: Google las
+// rastrea y no las indexa. Siguen publicadas y entran solas en cuanto tienen una
+// reseña o una descripcion. Si no se puede contar, no se quita ninguna.
+const MIN_DESCRIPCION = 80;
+const LOTE_EMPRESAS = 200;
+
+async function quitarFichasVacias<T extends { id: string; description: string | null }>(
+  empresas: T[],
+  contar: (ids: string[]) => PromiseLike<{ data: { business_id: string; total_reviews: number }[] | null; error: { message: string } | null }>,
+): Promise<T[]> {
+  const sinTexto = empresas.filter((e) => (e.description ?? '').trim().length < MIN_DESCRIPCION);
+  const vacias = new Set<string>();
+  for (let i = 0; i < sinTexto.length; i += LOTE_EMPRESAS) {
+    const { data, error } = await contar(sinTexto.slice(i, i + LOTE_EMPRESAS).map((e) => e.id));
+    if (error) {
+      console.error('No se pudieron contar las reseñas; el sitemap sale completo:', error.message);
+      return empresas;
+    }
+    for (const fila of data ?? []) {
+      if (Number(fila.total_reviews) === 0) vacias.add(fila.business_id);
+    }
+  }
+  return empresas.filter((e) => !vacias.has(e.id));
+}
+
 serve(async (_req) => {
   // Maneja la solicitud preflight de CORS.
   if (_req.method === 'OPTIONS') {
@@ -179,13 +204,13 @@ serve(async (_req) => {
     // Obtiene las empresas con sus datos, país Y slug limpio (paginado: con mas
     // de 1000 empresas tambien se cortaria). `id` desempata created_at para que
     // el orden sea total y ninguna fila salte de pagina.
-    type BusinessRow = { id: string; name: string; slug: string | null; created_at: string; country: string | null };
+    type BusinessRow = { id: string; name: string; slug: string | null; created_at: string; country: string | null; description: string | null };
     let businesses: BusinessRow[];
     try {
       businesses = await fetchAllRows<BusinessRow>((from, to) =>
         supabaseClient
           .from('businesses')
-          .select('id, name, slug, created_at, country')
+          .select('id, name, slug, created_at, country, description')
           .order('created_at', { ascending: false })
           .order('id')
           .range(from, to)
@@ -194,6 +219,10 @@ serve(async (_req) => {
       console.error('Error fetching businesses:', error);
       throw error;
     }
+
+    businesses = await quitarFichasVacias(businesses, (ids) =>
+      supabaseClient.rpc('review_stats_batch', { p_business_ids: ids, p_include_scheduled: false })
+    );
 
     // IMPORTANTE: Solo páginas con prefijo de idioma (NO rutas sin prefijo)
     // Los mismos prefijos que el sitemap publicaba (no se quitan ni se anaden

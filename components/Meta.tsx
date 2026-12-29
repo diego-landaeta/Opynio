@@ -21,7 +21,7 @@ interface MetaProps {
   canonical?: string; // URL canónica específica (opcional)
   ogImage?: string; // Imagen para Open Graph (opcional)
   noindex?: boolean; // Evitar indexación de páginas privadas
-  // noindex pero SIN «nofollow» (login, registro). No usar noindex+nofollow para páginas que deben seguir
+  // noindex pero SIN «nofollow» (login, registro, listados con filtros). No usar noindex+nofollow para páginas que deben seguir
   // devolviendo 200 al prerender: el servidor de prerender convierte «noindex, nofollow» en un 404.
   noindexFollow?: boolean;
   isPremium?: boolean; // Metaetiquetas mejoradas para empresas premium
