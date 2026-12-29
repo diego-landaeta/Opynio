@@ -22,7 +22,7 @@ Si falta un fichero, si el servidor no contesta o si nginx no valida, el comando
 ## Antes del día (sin corte)
 
 1. **Google**: añadir `https://api.opynio.com/auth/v1/callback` sin quitar la actual. En el servidor, `.env`: `GOOGLE_ACTIVO=true`, `GOOGLE_CLIENT_ID` y `GOOGLE_SECRET`.
-2. **Stripe**: webhook nuevo a `https://api.opynio.com/functions/v1/stripe-webhook`, versión de API `2024-06-20`, sin quitar el actual, con estos diez eventos:
+2. **Stripe**: webhook nuevo a `https://api.opynio.com/functions/v1/stripe-webhook`, versión de API `2025-09-30.clover` (la misma que el actual), sin quitar el actual, con estos diez eventos:
    `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`, `charge.refunded`, `charge.dispute.created`.
    Tiene su propio secreto de firma: va en `STRIPE_WEBHOOK_SIGNING_SECRET` de `funciones.env`. Primero en modo test. El de verdad se crea **desactivado** y se activa en el corte.
 3. **Web**: compilar el mismo código que esté publicado, más esta rama, con `VITE_SUPABASE_URL=https://api.opynio.com` y el resto de variables de producción. Subir `assets/` a `public/dist/assets` (los nombres no chocan con los actuales) y dejar las dos versiones preparadas:
