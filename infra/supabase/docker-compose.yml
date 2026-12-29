@@ -4,11 +4,13 @@
 #
 # - A internet solo sale la puerta de entrada, y por nginx: aquí escucha en 127.0.0.1.
 # - La base no publica ningún puerto. El panel se levanta a mano (perfil «panel») y por túnel SSH.
-# - Los topes de memoria suman 2,5 GB. El panel va aparte: apagarlo al terminar.
+# - Los topes suman 2,5 GB de memoria y 1,5 procesadores de los 2 que tiene el servidor, que es
+#   compartido. `cpu_shares` bajo: si hay cola, pasa antes lo que ya estaba. El panel va aparte.
 name: opynio-supabase
 
 x-comun: &comun
   restart: unless-stopped
+  cpu_shares: 256
   logging:
     driver: json-file
     options: { max-size: 10m, max-file: "3" }
@@ -18,6 +20,7 @@ services:
     <<: *comun
     image: supabase/postgres:17.6.1.136
     mem_limit: 900m
+    cpus: 0.45
     shm_size: 256m
     volumes:
       - db-datos:/var/lib/postgresql/data
@@ -58,6 +61,7 @@ services:
     <<: *comun
     image: supabase/gotrue:v2.200.0
     mem_limit: 128m
+    cpus: 0.15
     depends_on: { db: { condition: service_healthy } }
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9999/health"]
@@ -112,6 +116,7 @@ services:
     <<: *comun
     image: postgrest/postgrest:v14.18
     mem_limit: 192m
+    cpus: 0.15
     depends_on: { db: { condition: service_healthy } }
     healthcheck:
       test: ["CMD", "postgrest", "--ready"]
@@ -136,6 +141,7 @@ services:
     container_name: realtime-dev.opynio-realtime
     image: supabase/realtime:v2.190.20
     mem_limit: 384m
+    cpus: 0.25
     depends_on: { db: { condition: service_healthy } }
     healthcheck:
       test: ["CMD-SHELL", "curl -sSfL --head -o /dev/null -H \"Authorization: Bearer ${ANON_KEY}\" http://localhost:4000/api/tenants/realtime-dev/health"]
@@ -172,6 +178,7 @@ services:
     <<: *comun
     image: supabase/storage-api:v1.112.8
     mem_limit: 320m
+    cpus: 0.10
     depends_on: { db: { condition: service_healthy } }
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://storage:5000/status"]
@@ -201,6 +208,7 @@ services:
     <<: *comun
     image: supabase/edge-runtime:v1.82.0
     mem_limit: 448m
+    cpus: 0.30
     volumes:
       - ../../supabase/functions:/home/deno/functions:ro
       - ./oficial/funciones/main:/home/deno/main:ro
@@ -230,6 +238,7 @@ services:
     <<: *comun
     image: envoyproxy/envoy:v1.39.6
     mem_limit: 128m
+    cpus: 0.10
     dns_opt: ["ndots:1"]
     dns_search: .
     healthcheck:
@@ -260,6 +269,7 @@ services:
     image: supabase/postgres-meta:v1.1.1
     init: true
     mem_limit: 192m
+    cpus: 0.10
     depends_on: { db: { condition: service_healthy } }
     environment:
       PG_META_PORT: 8080
@@ -277,6 +287,7 @@ services:
     image: supabase/studio:2026.12.21-sha-0ceff90
     init: true
     mem_limit: 768m
+    cpus: 0.25
     depends_on: [meta]
     ports:
       - "127.0.0.1:${PANEL_PUERTO:-8301}:3000"

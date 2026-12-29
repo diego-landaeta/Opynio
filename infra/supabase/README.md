@@ -4,16 +4,18 @@ Sustituye al proyecto de Supabase en la nube. Sale del montaje oficial (`self-ho
 
 **Estado: preparado para el ensayo. No está instalado en ningún servidor y no toca producción.**
 
-| Servicio | Para qué | Tope |
-| --- | --- | --- |
-| db | Postgres 17 | 900 MB |
-| auth | Registro, acceso y Google | 128 MB |
-| rest | La API de datos | 192 MB |
-| realtime | Los avisos en vivo (`notifications`) | 384 MB |
-| storage | Logos, avatares y fotos de reseñas | 320 MB |
-| functions | Las Edge Functions de `supabase/functions` | 448 MB |
-| api-gw | La puerta de entrada | 128 MB |
-| **Total** | | **2,5 GB** |
+| Servicio | Para qué | Memoria | Procesador |
+| --- | --- | --- | --- |
+| db | Postgres 17 | 900 MB | 0,45 |
+| auth | Registro, acceso y Google | 128 MB | 0,15 |
+| rest | La API de datos | 192 MB | 0,15 |
+| realtime | Los avisos en vivo (`notifications`) | 384 MB | 0,25 |
+| storage | Logos, avatares y fotos de reseñas | 320 MB | 0,10 |
+| functions | Las Edge Functions de `supabase/functions` | 448 MB | 0,30 |
+| api-gw | La puerta de entrada | 128 MB | 0,10 |
+| **Total** | | **2,5 GB** | **1,5** |
+
+El servidor tiene 2 núcleos y es compartido: siempre queda medio libre, y `cpu_shares: 256` hace que, si hay cola, pase antes lo que ya estaba.
 
 El panel (`studio` y `meta`) no está encendido. Ocupa hasta 960 MB más: se levanta para mirar algo y se apaga.
 
@@ -42,7 +44,7 @@ El panel, por túnel: `docker compose --profile panel up -d` en el servidor y `s
 
 La copia es una carpeta con `opynio-completa.dump` (`pg_dump -Fc` de toda la base), `archivos.json` y `archivos/`. Lleva datos personales: nunca en GitHub.
 
-1. `funciones.env` con las claves de correo y cobro **vacías**, y `GOOGLE_ACTIVO=false`.
+1. `funciones.env` con **vacías** todas las que sacan algo fuera: las `STRIPE_*` (cobros), `MAKE_WEBHOOK_URL` (manda correos), `META_CAPI_TOKEN` (conversiones a Meta) y `CERTIFEX_REGISTRO_CLAVE` (altas desde Certifex). En `.env`, `GOOGLE_ACTIVO=false`. Se comprueba con `node comprobar.mjs --ensayo`, que lee los ficheros sin enseñar ningún valor.
 2. `bash ensayo/cargar.sh <copia>`: sobre una base nueva, carga accesos, esquema y datos. No carga las tareas programadas (llaman a la producción actual) ni Vault (cifrado con la clave del otro proyecto).
 3. `docker compose up -d --wait` y `node ensayo/archivos.mjs <copia>`.
 4. `ensayo/comparar.sql` en los dos lados: la salida tiene que ser idéntica. **Mirar sobre todo las líneas `ejecuta`**: una base nueva abre por defecto a cualquiera las funciones que se cargan en ella, y ahí se ve. `cargar.sh` ya lo evita.
