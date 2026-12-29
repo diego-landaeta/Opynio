@@ -154,12 +154,18 @@ const BusinessCard: React.FC<{ business: Business; homeCountry?: string | null }
                 </div>
             </div>
             <div className="border-t border-gray-100 dark:border-zinc-700 px-4 sm:px-5 md:px-6 py-3 sm:py-4">
-                <div className="flex items-center justify-between gap-4 text-sm sm:text-base">
-                    <div className="flex items-center gap-2 sm:gap-3">
-                        <StarRating rating={business.avg_rating || 0} size="medium" />
-                        <span className="font-bold text-lg sm:text-xl text-gray-800 dark:text-gray-200">{(business.avg_rating || 0).toFixed(1)}</span>
-                    </div>
-                    <span className="text-sm sm:text-base text-gray-500 dark:text-gray-400">{business.review_count || 0} {(business.review_count || 0) === 1 ? t('common.review') : t('common.reviews')}</span>
+                <div className="flex items-center justify-between gap-4 min-h-[28px] text-sm sm:text-base">
+                    {(business.review_count || 0) === 0 ? (
+                        <span className="text-sm sm:text-base text-gray-500 dark:text-gray-400">{t('businessWizard.previewNoReviews')}</span>
+                    ) : (
+                        <>
+                            <div className="flex items-center gap-2 sm:gap-3">
+                                <StarRating rating={business.avg_rating || 0} size="medium" />
+                                <span className="font-bold text-lg sm:text-xl text-gray-800 dark:text-gray-200">{(business.avg_rating || 0).toFixed(1)}</span>
+                            </div>
+                            <span className="text-sm sm:text-base text-gray-500 dark:text-gray-400">{business.review_count || 0} {(business.review_count || 0) === 1 ? t('common.review') : t('common.reviews')}</span>
+                        </>
+                    )}
                 </div>
             </div>
         </Link>

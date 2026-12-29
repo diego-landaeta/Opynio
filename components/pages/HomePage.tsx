@@ -210,6 +210,9 @@ const BusinessCarousel: React.FC<{ companies: Business[], loading: boolean }> = 
                                     <OwnBusinessBadge business={company} className="mb-1.5" />
 
                                     {/* Stars and Rating */}
+                                    {reviewCount === 0 ? (
+                                        <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">{t('businessWizard.previewNoReviews')}</p>
+                                    ) : (
                                     <div className="flex items-center gap-1.5 mb-1">
                                         <div className="flex items-center gap-0.5">
                                             {[1, 2, 3, 4, 5].map(star => (
@@ -226,6 +229,7 @@ const BusinessCarousel: React.FC<{ companies: Business[], loading: boolean }> = 
                                             ({reviewCount})
                                         </span>
                                     </div>
+                                    )}
                                 </div>
                             </div>
 
