@@ -33,8 +33,10 @@ Si falta un fichero, si el servidor no contesta o si nginx no valida, el comando
    ```
    Si después alguien publica la web, hay que repetirlo; el comando lo detecta y se para.
 4. **nginx**: copiar `nginx/opynio-origen` a `/etc/nginx/snippets/`, `ln -s nube /etc/nginx/snippets/opynio-origen/actual`, cambiar `conf.d/opynio-widget-cache.conf` por el de aquí y, en `web.opynio.com`, poner `include /etc/nginx/snippets/opynio-origen/actual/sitemap.conf;` en lugar de las tres líneas que llevan la dirección (`proxy_pass`, `proxy_ssl_server_name` y `Host`). Con copia de los dos ficheros, `nginx -t` y recarga. El resultado es el mismo que ahora: sigue yendo a la nube.
-5. **Claves**: `funciones.env` con los valores de producción y `node comprobar.mjs`. Los tres secretos de Vault (`cron_secret`, `brevo_api_key`, `send_email_hook_secret`) se crean después de cargar los datos.
-6. **Avisar** de la hora. Mejor de madrugada en España y nunca entre el minuto 55 y el 5: a las en punto corre una tarea que aprueba reseñas.
+5. **Claves**: `funciones.env` con los valores de producción y `node comprobar.mjs`. `SEND_EMAIL_HOOK_SECRET` va también ahí, con el mismo valor que en `.env`: sin ella no sale ningún correo de acceso. Los tres secretos de Vault (`cron_secret`, `brevo_api_key`, `send_email_hook_secret`) se crean después de cargar los datos.
+6. **Quien llama desde fuera**: Certifex apunta las invitaciones a reseñar en la función `registrar-invitacion-externa`. Usa su propia dirección (`OPYNIO_REGISTRO_URL`): se cambia en el corte y se reinicia solo Certifex. `CERTIFEX_REGISTRO_CLAVE` es la misma.
+7. **Copias de seguridad**: la nube las hacía sola. `copia-diaria.sh` guarda base y archivos en el servidor durante 14 días; se programa al abrir. Queda pendiente llevar una copia fuera del servidor.
+8. **Avisar** de la hora. Mejor de madrugada en España y nunca entre el minuto 55 y el 5: a las en punto corre una tarea que aprueba reseñas.
 
 ## El corte
 
@@ -51,9 +53,9 @@ Si falta un fichero, si el servidor no contesta o si nginx no valida, el comando
 | 9 | `ensayo/comparar.sql` en los dos lados: idénticos | **4 s** |
 | 10 | `node --experimental-websocket ensayo/probar.mjs` (el servidor lleva Node 20) | **8 s** |
 | 11 | Apuntar la hora del corte y `cambiar-origen.sh vps` | **1,6 s** |
-| 12 | En Stripe, activar el webhook nuevo y desactivar el viejo | a mano |
+| 12 | En Stripe, activar el webhook nuevo y desactivar el viejo. En Certifex, la dirección nueva | unos segundos |
 | 13 | Con la web aún en mantenimiento, el equipo prueba entrar, Google, una reseña, un correo y un pago | 10 min |
-| 14 | `tareas-encender.sql` en el servidor y quitar `mantenimiento/ON` | 1 s |
+| 14 | `tareas-encender.sql` en el servidor, programar la copia diaria, quitar `mantenimiento/ON` y hacer la primera copia (9 s) | 10 s |
 
 Las máquinas suman unos **4 minutos**. Con lo que se hace a mano y las pruebas, contar con **30 minutos** de aviso en la web.
 
@@ -71,7 +73,7 @@ Las máquinas suman unos **4 minutos**. Con lo que se hace a mano y las pruebas,
 | --- | --- | --- |
 | 1 | `cambiar-origen.sh nube` | **1,1 s** |
 | 2 | En la nube, `nube-abrir.sql`, `nube-2-cortar.sql` y `tareas-encender.sql`; en el servidor, `tareas-parar.sql` | **3 s** |
-| 3 | En Stripe, activar el webhook viejo y desactivar el nuevo | a mano |
+| 3 | En Stripe, activar el webhook viejo y desactivar el nuevo. En Certifex, la dirección de antes | unos segundos |
 | 4 | `touch /var/www/api.opynio.com/CERRADO` | 1 s |
 
 - **Antes del paso 14 no se pierde nada**: la web estaba en mantenimiento. Es el momento de decidir.
