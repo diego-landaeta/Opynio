@@ -1,5 +1,5 @@
 /**
- * Opynio Widget Loader v6.11.1
+ * Opynio Widget Loader v6.11.2
  * External script for embedding Opynio review widgets
  * Usage: <script src="https://web.opynio.com/widget.js" async></script>
  *        <div class="opynio-widget" data-business-id="UUID" data-type="badge" data-theme="light"></div>
@@ -45,6 +45,8 @@
  *    barra lateral, encima de las tarjetas en cuadricula y muro) y el nombre
  *    del producto solo sale en su tooltip. El widget conserva el nombre de la
  *    empresa, que tambien arregla el enlace de empresas sin slug.
+ *  - v6.11.2: a Supabase se va ante cualquier fallo de la copia (403, 405, una pagina
+ *    HTML con 200...), salvo que ella misma conteste que la empresa no existe.
  *  - v6.11.1: los datos se piden a la copia de web.opynio.com; si falla, a Supabase
  *  - v6.11.0: tipo nuevo data-type="testimonials": seccion completa para la web
  *    (nota, 3 resenas, banda de verificacion y boton a la ficha), sin caja
@@ -82,7 +84,7 @@
     // Version de ESTE fichero. Tiene que coincidir con la cabecera de arriba,
     // con EMBED_VERSION (widgetShared.ts) y con la del widget-proxy.
     // `npm run check:widget` lo comprueba; no te fies de la memoria.
-    var WIDGET_VERSION = 'v6.11.1';
+    var WIDGET_VERSION = 'v6.11.2';
 
     // URL desde la que se cargo este script. Hace falta para poder recargarse a
     // si mismo si el servidor esta sirviendo una version mas nueva.
@@ -1227,11 +1229,11 @@
         ]);
     }
 
-    // Fallo pasajero (red, timeout, 5xx o cuota agotada: 402/429): se reintenta
-    // en Supabase directamente y, si persiste,
-    // no se ensena al visitante. Los errores de configuracion si se ven.
+    // Fallo pasajero (red, timeout, 5xx, cuota agotada: 402/429, o una respuesta
+    // que no es de Opynio, como la pagina de error de un proxy): no se ensena al
+    // visitante. Los errores de configuracion si se ven.
     function isTransientError(err) {
-        return !!err && (err.name === 'AbortError' || err.name === 'TypeError'
+        return !!err && (err.name === 'AbortError' || err.name === 'TypeError' || err.ajena
             || err.message === 'timeout' || err.status === 402 || err.status === 429
             || (err.status >= 500));
     }
@@ -1240,7 +1242,9 @@
         try {
             return await fetchData(businessId, productId);
         } catch (err) {
-            if (!isTransientError(err)) throw err;
+            // Solo un 404 con su JSON es una respuesta: la empresa no existe. Todo lo
+            // demas es un fallo de la copia y se pregunta a Supabase.
+            if (err.status === 404 && !err.ajena) throw err;
             await new Promise(function (resolve) { setTimeout(resolve, 500); });
             return await fetchData(businessId, productId, API_URL_RESPALDO);
         }
@@ -1256,12 +1260,17 @@
             body: JSON.stringify(payload)
         }, DATA_TIMEOUT_MS);
         if (!response.ok) {
-            var body = await response.json().catch(function() { return { error: 'HTTP ' + response.status }; });
-            var err = new Error(body.error || 'Error del servidor');
+            var body = await response.json().catch(function() { return null; });
+            var err = new Error((body && body.error) || 'HTTP ' + response.status);
             err.status = response.status;
+            err.ajena = !(body && body.error);
             throw err;
         }
-        return await response.json();
+        return await response.json().catch(function() {
+            var err = new Error('respuesta sin JSON');
+            err.ajena = true;
+            throw err;
+        });
     }
 
     // ---------------------------------------------------------------
