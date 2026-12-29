@@ -2,7 +2,7 @@
 // Solo contra el ensayo: crea una cuenta @example.com y la borra al acabar.
 import { readFileSync } from 'node:fs'; import { join, dirname } from 'node:path'; import { fileURLToPath } from 'node:url'; import { randomBytes } from 'node:crypto';
 const env = Object.fromEntries(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../.env'), 'utf8').split(/\r?\n/).filter((l) => /^[A-Z_]+=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
-const base = `http://127.0.0.1:${env.API_PUERTO || 8300}`; let mal = 0;
+const base = process.env.API_BASE || `http://127.0.0.1:${env.API_PUERTO || 8300}`; let mal = 0;
 const dice = (bien, que, extra = '') => { if (!bien) mal++; console.log(bien ? 'bien ' : 'FALLO', que, extra); };
 const pide = async (ruta, { clave = env.ANON_KEY, token = clave, ...o } = {}) => { const r = await fetch(base + ruta, { ...o, headers: { apikey: clave, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...o.headers } }); const t = await r.text(); let j; try { j = JSON.parse(t); } catch { j = t; } return { s: r.status, j }; };
 const rpc = (n, b, o) => pide(`/rest/v1/rpc/${n}`, { method: 'POST', body: JSON.stringify(b ?? {}), ...o });

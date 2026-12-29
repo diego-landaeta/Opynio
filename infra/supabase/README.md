@@ -40,6 +40,19 @@ docker compose ps        # todos «healthy»
 
 El panel, por túnel: `docker compose --profile panel up -d` en el servidor y `ssh -L 8301:127.0.0.1:8301 …` en el equipo. Al acabar, `docker compose --profile panel stop studio meta`.
 
+## HTTPS
+
+`nginx/api.opynio.com.conf` va a `/etc/nginx/sites-available/`. La primera vez, solo con el bloque del puerto 80, para poder pedir el certificado:
+
+```bash
+mkdir -p /var/www/api.opynio.com/.well-known/acme-challenge
+certbot certonly --webroot -w /var/www/api.opynio.com -d api.opynio.com --deploy-hook "nginx -t && nginx -s reload"
+```
+
+Después, el fichero entero. Siempre `nginx -t` antes de recargar: el nginx es de todas las webs del servidor.
+
+Para pasar las pruebas por la dirección pública: `API_BASE=https://api.opynio.com node ensayo/probar.mjs` (con Node 20, `node --experimental-websocket`).
+
 ## El ensayo
 
 La copia es una carpeta con `opynio-completa.dump` (`pg_dump -Fc` de toda la base), `archivos.json` y `archivos/`. Lleva datos personales: nunca en GitHub.
