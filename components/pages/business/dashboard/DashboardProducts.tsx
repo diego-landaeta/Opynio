@@ -11,8 +11,6 @@ import {
     createBusinessProduct,
     updateBusinessProduct,
     deleteBusinessProduct,
-  uploadProductImage,
-  INVALID_IMAGE_CODE,
 } from '../../../../services/supabaseService';
 import Spinner from '../../../Spinner';
 import Modal from '../../../Modal';
@@ -21,7 +19,8 @@ import BusinessLogo from '../../../BusinessLogo';
 import { useTranslation, pathTranslations } from '../../../../contexts/i18nContext';
 import { usePluralT } from '../../../../utils/plural';
 import { getSectionAccess, effectivePlan } from '../../../../utils/planFeatures';
-import { getUserFacingError, useUserErrorNotifier } from '../../../../utils/userFacingError';
+import { useUserErrorNotifier } from '../../../../utils/userFacingError';
+import SubirImagen from './SubirImagen';
 import SectionLock from './SectionLock';
 
 // Productos que se pintan de una vez. Con 1.000 productos la lista entera
@@ -76,8 +75,6 @@ const ProductFormModal: React.FC<{
         : EMPTY_FORM);
     const [nameError, setNameError] = useState('');
     const [isSaving, setIsSaving] = useState(false);
-    const [subiendo, setSubiendo] = useState(false);
-    const [imagenError, setImagenError] = useState('');
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -182,43 +179,7 @@ const ProductFormModal: React.FC<{
                                 placeholder={t('businessDashboard.productImageUrlPlaceholder')}
                                 className={inputClass}
                             />
-                            {/* Pegar una URL obliga a alojar la foto en otro sitio. La
-                                mayoria de clientes no lo hara, asi que se puede subir. */}
-                            <label className="inline-flex items-center gap-2 min-h-[44px] px-3 rounded-lg text-xs sm:text-sm font-semibold text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-zinc-700 hover:bg-gray-200 dark:hover:bg-zinc-600 cursor-pointer focus-within:ring-2 focus-within:ring-brand-green transition-colors">
-                                <i className={`fa-solid ${subiendo ? 'fa-spinner fa-spin' : 'fa-arrow-up-from-bracket'}`} aria-hidden="true"></i>
-                                <span>{subiendo ? t('common.loading') : t('common.upload')}</span>
-                                <input
-                                    type="file"
-                                    accept="image/png, image/jpeg, image/webp, image/gif"
-                                    className="sr-only"
-                                    disabled={subiendo}
-                                    onChange={async (e) => {
-                                        const fichero = e.target.files?.[0];
-                                        e.target.value = '';
-                                        if (!fichero || !business) return;
-                                        setSubiendo(true);
-                                        setImagenError('');
-                                        try {
-                                            const url = await uploadProductImage(business.id, fichero);
-                                            setForm(f => ({ ...f, image_url: url }));
-                                        } catch (error: any) {
-                                            if (error?.code === INVALID_IMAGE_CODE) {
-                                                // No es una imagen de verdad (p. ej. un texto con extension .png).
-                                                setImagenError(t('businessDashboard.productImageInvalid'));
-                                            } else {
-                                                // Traducido: Storage responde en ingles («The object exceeded...»).
-                                                const info = await getUserFacingError(error, { fallbackKey: 'businessDashboard.productImageUploadFailed' });
-                                                setImagenError(t(info.key));
-                                            }
-                                        } finally {
-                                            setSubiendo(false);
-                                        }
-                                    }}
-                                />
-                            </label>
-                            {imagenError && (
-                                <p className="text-xs text-red-600 dark:text-red-400" role="alert">{imagenError}</p>
-                            )}
+                            {business && <SubirImagen businessId={business.id} onSubida={url => setForm(f => ({ ...f, image_url: url }))} />}
                         </div>
                     </div>
                 </div>

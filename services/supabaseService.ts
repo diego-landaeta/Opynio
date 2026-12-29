@@ -1402,6 +1402,15 @@ export const finishBusinessSignup = async (_userId: string, businessData: any) =
     p_longitude: businessData.longitude ?? null,
   });
   if (error) throw error;
+  // La función del alta no recibe teléfono ni web. Si esto falla, la empresa ya está creada: se completan en el perfil.
+  const extra = Object.fromEntries(Object.entries({ contact_phone: businessData.contact_phone, website_url: businessData.website_url }).filter(([, v]) => v));
+  if (businessId && Object.keys(extra).length > 0) {
+    try {
+      await updateBusinessProfile(businessId as string, extra);
+    } catch (err) {
+      console.error('[finishBusinessSignup] no se guardaron el teléfono y la web:', err);
+    }
+  }
   return { id: businessId };
 };
 
