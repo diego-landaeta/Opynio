@@ -40,19 +40,24 @@ El panel, por túnel: `docker compose --profile panel up -d` en el servidor y `s
 
 ## El ensayo
 
+La copia es una carpeta con `opynio-completa.dump` (`pg_dump -Fc` de toda la base), `archivos.json` y `archivos/`. Lleva datos personales: nunca en GitHub.
+
 1. `funciones.env` con las claves de correo y cobro **vacías**, y `GOOGLE_ACTIVO=false`.
-2. Levantar solo la base: `docker compose up -d db`.
-3. Cargar la copia: roles, esquema y datos, con el `supabase db dump` del proyecto actual.
-4. `ensayo/apagar.sql`: borra las tareas programadas. Las que hay llaman a la producción actual.
-5. Crear en Vault `cron_secret`, `brevo_api_key` y `send_email_hook_secret` con valores de prueba. Los de la copia no se pueden leer: están cifrados con la clave del proyecto actual.
-6. Subir los 6 archivos por la API de Storage, no copiándolos al disco.
-7. `docker compose up -d` y `ensayo/comparar.sql` en los dos lados: la salida tiene que ser idéntica.
-8. Probar entrar con una cuenta de prueba, leer una ficha, publicar una reseña, el widget y un aviso en vivo.
+2. `bash ensayo/cargar.sh <copia>`: sobre una base nueva, carga accesos, esquema y datos. No carga las tareas programadas (llaman a la producción actual) ni Vault (cifrado con la clave del otro proyecto).
+3. `docker compose up -d --wait` y `node ensayo/archivos.mjs <copia>`.
+4. `ensayo/comparar.sql` en los dos lados: la salida tiene que ser idéntica. **Mirar sobre todo las líneas `ejecuta`**: una base nueva abre por defecto a cualquiera las funciones que se cargan en ella, y ahí se ve. `cargar.sh` ya lo evita.
+5. `node ensayo/probar.mjs`: lectura anónima, alta y acceso, permisos, aviso en vivo, archivos, funciones y rutas cerradas.
+6. Al acabar, `docker compose down -v` borra los datos.
+
+Hecho en local el 29/12/2026 con la copia de ese día: carga sin errores en algo más de un minuto, comparación idéntica y todas las pruebas bien.
+
+Sin probar: entrar con Google, un cobro y un correo de verdad. En el ensayo van apagados.
 
 ## El día del cambio
 
 - Google: añadir `https://api.opynio.com/auth/v1/callback` antes de cambiar nada.
 - Stripe: webhook nuevo hacia `https://api.opynio.com/functions/v1/stripe-webhook`, con su propio secreto de firma.
+- Vault: crear `cron_secret`, `brevo_api_key` y `send_email_hook_secret`.
 - Tareas programadas: volver a crearlas. `monthly_rescrape` y `trial-ending-reminder-daily` llevan escrita la dirección antigua.
 - La web: `VITE_SUPABASE_URL`, el valor de reserva de `constants.ts` y los `preconnect` de `index.html`.
 - El widget: `API_URL` de `public/widget.js`, subiendo su versión.
