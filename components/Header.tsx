@@ -6,7 +6,6 @@ import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react'
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { signOut, markNotificationsAsRead, savePushSubscription } from '../services/supabaseService';
-import Spinner from './Spinner';
 import { VAPID_PUBLIC_KEY, LANGUAGES, COUNTRIES, PUSH_NOTIFICATIONS_ENABLED } from '../constants';
 import { urlBase64ToUint8Array } from '../utils/urlBase64ToUint8Array';
 import { Json } from '../types';
@@ -337,6 +336,13 @@ const NotificationItem: React.FC<{ notification: any, onClick: () => void }> = (
 
 const Header: React.FC = () => {
     const { user, profile, loading, businesses, notifications, setNotifications } = useAuth();
+    // Si la sesión no contesta en 3 s, los botones de entrar salen igual.
+    const [sesionLenta, setSesionLenta] = useState(false);
+    useEffect(() => {
+        if (!loading) return;
+        const id = setTimeout(() => setSesionLenta(true), 3000);
+        return () => clearTimeout(id);
+    }, [loading]);
     const { language, setLanguage } = useI18n();
     const { userCountry } = useCountry(); // CAMBIO: usar userCountry
     const switchCountry = useSwitchCountry();
@@ -618,17 +624,19 @@ const Header: React.FC = () => {
                                 </div>
                             </nav>
                             <div className="flex items-center gap-1.5 xl:gap-2">
-                                {loading ? <div className="w-8 h-8"><Spinner /></div> : user ? (
+                                {/* Mientras se comprueba la sesión, los botones de visitante guardan su sitio sin verse:
+                                    con un hueco más pequeño, al llegar empujaban el menú entero (CLS en escritorio). */}
+                                {user && !loading ? (
                                     <>
                                         <NotificationDropdown />
                                         <Link to={`${countryPrefix}/${paths.writeReview}`} className="bg-brand-green text-white font-semibold px-3 xl:px-5 py-2 rounded-md hover:bg-opacity-90 transition-all shadow-sm whitespace-nowrap text-xs xl:text-sm">{t('header.writeReview')}</Link>
                                         <UserDropdownMenu />
                                     </>
                                 ) : (
-                                    <>
+                                    <div className={`flex items-center gap-1.5 xl:gap-2 ${loading && !sesionLenta ? 'invisible' : ''}`}>
                                         <Link to={`${countryPrefix}/${paths.login}`} className="text-brand-dark dark:text-gray-200 font-medium hover:text-brand-green transition-colors whitespace-nowrap text-sm xl:text-base">{t('header.login')}</Link>
                                         <Link to={`${countryPrefix}/${paths.forBusinesses}`} className="bg-brand-green text-white font-semibold px-3 xl:px-5 py-2 rounded-md hover:bg-opacity-90 transition-all shadow-sm whitespace-nowrap text-xs xl:text-sm">{t('header.forBusinesses')}</Link>
-                                    </>
+                                    </div>
                                 )}
                                 {/* Pais, idioma y tema: engranaje a la derecha del todo, solo en la home. */}
                                 {showCountrySelector && <SettingsMenu buttonClassName="text-gray-600 dark:text-gray-400 hover:text-brand-green dark:hover:text-brand-green transition-colors text-lg xl:text-xl w-8 h-8 flex items-center justify-center rounded-full" />}
