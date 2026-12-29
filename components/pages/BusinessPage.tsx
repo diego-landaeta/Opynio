@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 // FIX: Changed react-router-dom imports to a namespace import to resolve module resolution issues.
 // FIX: Changed react-router-dom namespace import to named imports to resolve module resolution issues.
+import { SOCIAL_KEYS, socialHref, type SocialKey } from '../../utils/socialLinks';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import NotFoundPage from './NotFoundPage';
 import type { Review, Business, AiInsight, BusinessHours, Sede } from '../../types';
@@ -265,13 +266,15 @@ const ProductChooser: React.FC<{
     );
 };
 
-// Perfil social: acepta "usuario"/"company/x" (se antepone el dominio) o un enlace
-// https completo. Cualquier otro esquema (javascript:, data:) se descarta.
-const socialProfileUrl = (value: string, base: string): string => {
-    const v = value.trim();
-    if (/^https:\/\//i.test(v)) return v;
-    if (/^[a-z][a-z0-9+.-]*:/i.test(v)) return '#';
-    return base + v.replace(/^\/+/, '');
+// Nombre, icono y color de cada red en la ficha.
+const SOCIAL_ICON: Record<SocialKey, { nombre: string; icono: string; color: string }> = {
+    twitter: { nombre: 'X', icono: 'fa-twitter', color: 'hover:text-blue-500' },
+    instagram: { nombre: 'Instagram', icono: 'fa-instagram', color: 'hover:text-pink-500' },
+    facebook: { nombre: 'Facebook', icono: 'fa-facebook', color: 'hover:text-blue-600' },
+    linkedin: { nombre: 'LinkedIn', icono: 'fa-linkedin', color: 'hover:text-blue-700' },
+    tiktok: { nombre: 'TikTok', icono: 'fa-tiktok', color: 'hover:text-gray-900 dark:hover:text-white' },
+    youtube: { nombre: 'YouTube', icono: 'fa-youtube', color: 'hover:text-red-600' },
+    whatsapp: { nombre: 'WhatsApp', icono: 'fa-whatsapp', color: 'hover:text-green-500' },
 };
 
 // Datos estructurados (schema.org) de la ficha: solo URLs http(s) absolutas, el
@@ -628,35 +631,14 @@ const BusinessPage: React.FC = () => {
         };
     }, [horariosToDisplay, t]);
 
-    const socialLinks = useMemo(() => {
-        if (socialLinksToDisplay && typeof socialLinksToDisplay === 'object' && socialLinksToDisplay !== null) {
-            const links = socialLinksToDisplay as { [key: string]: string | undefined };
-            return {
-                twitter: links.twitter,
-                instagram: links.instagram,
-                facebook: links.facebook,
-                linkedin: links.linkedin
-            };
-        }
-        return { twitter: null, instagram: null, facebook: null, linkedin: null };
-    }, [socialLinksToDisplay]);
-
-    // Enlace de cada red, o null si el valor no sirve (esquema no https, vacio...).
-    // X e Instagram aceptan usuario, @usuario o URL https, igual que Facebook y
-    // LinkedIn: antes una URL pegada en X daba twitter.com/https://x.com/...
+    // Enlace de cada red con algo que sirva, en el orden de SOCIAL_KEYS.
     const socialHrefs = useMemo(() => {
-        const href = (valor: string | null | undefined, base: string): string | null => {
-            if (!valor || !valor.trim()) return null;
-            const url = socialProfileUrl(valor.trim().replace(/^@/, ''), base);
-            return url === '#' ? null : url;
-        };
-        return {
-            twitter: href(socialLinks.twitter, 'https://twitter.com/'),
-            instagram: href(socialLinks.instagram, 'https://instagram.com/'),
-            facebook: href(socialLinks.facebook, 'https://facebook.com/'),
-            linkedin: href(socialLinks.linkedin, 'https://linkedin.com/'),
-        };
-    }, [socialLinks]);
+        const links = (socialLinksToDisplay && typeof socialLinksToDisplay === 'object' ? socialLinksToDisplay : {}) as Record<string, unknown>;
+        return SOCIAL_KEYS.flatMap(red => {
+            const href = socialHref(red, links[red]);
+            return href ? [{ red, href }] : [];
+        });
+    }, [socialLinksToDisplay]);
 
     const currentYear = new Date().getFullYear();
 
@@ -1813,15 +1795,13 @@ const BusinessPage: React.FC = () => {
                                 </div>
                             </div>
                         )}
-                        {/* FIX: Corrected typo from `social` to `socialLinks.instagram` and completed the JSX. */}
-                        {(socialHrefs.twitter || socialHrefs.instagram || socialHrefs.facebook || socialHrefs.linkedin) &&
+                        {socialHrefs.length > 0 &&
                             <div className="order-7 lg:order-none min-w-0 bg-white dark:bg-zinc-800 p-3 sm:p-4 md:p-5 rounded-xl shadow-sm border dark:border-zinc-700">
                                 <h3 className="font-bold text-xs sm:text-sm md:text-base mb-2">{t('businessPage.socialMedia')}</h3>
-                                <div className="flex gap-3 text-lg sm:text-xl">
-                                    {socialHrefs.twitter && <a href={socialHrefs.twitter} target="_blank" rel="noopener noreferrer" aria-label="X" className="inline-block px-2 py-2 -mx-2 -my-2 text-gray-500 hover:text-blue-500"><i className="fab fa-twitter"></i></a>}
-                                    {socialHrefs.instagram && <a href={socialHrefs.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="inline-block px-2 py-2 -mx-2 -my-2 text-gray-500 hover:text-pink-500"><i className="fab fa-instagram"></i></a>}
-                                    {socialHrefs.facebook && <a href={socialHrefs.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="inline-block px-2 py-2 -mx-2 -my-2 text-gray-500 hover:text-blue-600"><i className="fab fa-facebook"></i></a>}
-                                    {socialHrefs.linkedin && <a href={socialHrefs.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="inline-block px-2 py-2 -mx-2 -my-2 text-gray-500 hover:text-blue-700"><i className="fab fa-linkedin"></i></a>}
+                                <div className="flex flex-wrap gap-x-3 gap-y-4 text-lg sm:text-xl">
+                                    {socialHrefs.map(({ red, href }) => (
+                                        <a key={red} href={href} target="_blank" rel="noopener noreferrer" aria-label={SOCIAL_ICON[red].nombre} className={`inline-block px-2 py-2 -mx-2 -my-2 text-gray-500 ${SOCIAL_ICON[red].color}`}><i className={`fab ${SOCIAL_ICON[red].icono}`} aria-hidden="true"></i></a>
+                                    ))}
                                 </div>
                             </div>
                         }

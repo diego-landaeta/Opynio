@@ -15,6 +15,7 @@ import { useCountryName } from '../../../utils/countryName';
 import { useCountry } from '../../../contexts/CountryContext';
 import { useUserErrorNotifier } from '../../../utils/userFacingError';
 import SectionLock from './dashboard/SectionLock';
+import SubirImagen from './dashboard/SubirImagen';
 import { planNameKey, PROFILE_PAID_MIN_PLAN, canEditPaidProfileFields, withoutPaidProfileFields, effectivePlan } from '../../../utils/planFeatures';
 import { businessUrlId } from '../../../utils/slugify';
 
@@ -390,6 +391,9 @@ const EditBusinessPage: React.FC = () => {
         instagram: '',
         facebook: '',
         linkedin: '',
+        tiktok: '',
+        youtube: '',
+        whatsapp: '',
         logo_url: '',
         google_maps_url: '',
         category: '',
@@ -425,6 +429,9 @@ const EditBusinessPage: React.FC = () => {
                 instagram: (business.social_links as any)?.instagram || '',
                 facebook: (business.social_links as any)?.facebook || '',
                 linkedin: (business.social_links as any)?.linkedin || '',
+                tiktok: (business.social_links as any)?.tiktok || '',
+                youtube: (business.social_links as any)?.youtube || '',
+                whatsapp: (business.social_links as any)?.whatsapp || '',
                 logo_url: business.logo_url || '',
                 google_maps_url: business.google_maps_url || '',
                 category: business.category || '',
@@ -589,6 +596,9 @@ const EditBusinessPage: React.FC = () => {
                 instagram: formData.instagram.trim(),
                 facebook: formData.facebook.trim(),
                 linkedin: formData.linkedin.trim(),
+                tiktok: formData.tiktok.trim(),
+                youtube: formData.youtube.trim(),
+                whatsapp: formData.whatsapp.trim(),
             };
             
             const cleanedHorarios: BusinessHours = {};
@@ -728,6 +738,9 @@ const EditBusinessPage: React.FC = () => {
                                         placeholder={t('editBusiness.logoUrlPlaceholder')}
                                         className="w-full p-2.5 sm:p-3 border border-gray-300 dark:border-zinc-600 rounded-lg focus:ring-2 focus:ring-brand-green focus:border-transparent bg-gray-50 dark:bg-zinc-700 dark:text-gray-200 text-sm sm:text-base"
                                     />
+                                    <div className="mt-2 space-y-2">
+                                        <SubirImagen businessId={business.id} onSubida={url => setFormData(prev => ({ ...prev, logo_url: url }))} />
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -962,6 +975,19 @@ const EditBusinessPage: React.FC = () => {
                             <div>
                                 <label htmlFor="linkedin" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">LinkedIn</label>
                                 <input id="linkedin" type="text" value={formData.linkedin} onChange={handleInputChange} placeholder="company/minegocio" className="w-full p-3 border border-gray-300 dark:border-zinc-600 rounded-lg focus:ring-2 focus:ring-brand-green focus:border-transparent bg-gray-50 dark:bg-zinc-700 dark:text-gray-200"/>
+                            </div>
+                            <div>
+                                <label htmlFor="tiktok" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">TikTok</label>
+                                <input id="tiktok" type="text" value={formData.tiktok} onChange={handleInputChange} placeholder="minegocio" className="w-full p-3 border border-gray-300 dark:border-zinc-600 rounded-lg focus:ring-2 focus:ring-brand-green focus:border-transparent bg-gray-50 dark:bg-zinc-700 dark:text-gray-200"/>
+                            </div>
+                            <div>
+                                <label htmlFor="youtube" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">YouTube</label>
+                                <input id="youtube" type="text" value={formData.youtube} onChange={handleInputChange} placeholder="@minegocio" className="w-full p-3 border border-gray-300 dark:border-zinc-600 rounded-lg focus:ring-2 focus:ring-brand-green focus:border-transparent bg-gray-50 dark:bg-zinc-700 dark:text-gray-200"/>
+                            </div>
+                            {/* Con el prefijo del país: sin él, el enlace abriría el chat de otra persona. */}
+                            <div>
+                                <label htmlFor="whatsapp" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">WhatsApp</label>
+                                <input id="whatsapp" type="text" inputMode="tel" pattern="\s*((\+|00)[\d\s\(\)\.\-]{8,24}|(https://)?(wa\.me|api\.whatsapp\.com)/\S+)\s*" title="+34 612 345 678" value={formData.whatsapp} onChange={handleInputChange} placeholder="+34 612 345 678" className="w-full p-3 border border-gray-300 dark:border-zinc-600 rounded-lg focus:ring-2 focus:ring-brand-green focus:border-transparent bg-gray-50 dark:bg-zinc-700 dark:text-gray-200"/>
                             </div>
                         </div>
                         </PaidFieldGroup>
