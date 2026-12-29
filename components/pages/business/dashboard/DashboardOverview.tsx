@@ -11,6 +11,7 @@ import { useTranslation, useI18n, pathTranslations } from '../../../../contexts/
 import { useAuth } from '../../../../contexts/AuthContext';
 import { AI_ENABLED } from '../../../../services/geminiService';
 import TrialStatusBanner from '../../../TrialStatusBanner';
+import PrimerosPasos from './PrimerosPasos';
 import ShareBusinessCard from './ShareBusinessCard';
 
 const StatCard: React.FC<{ title: string; value: string | number; icon: string }> = ({ title, value, icon }) => (
@@ -114,6 +115,8 @@ const DashboardOverview: React.FC = () => {
             {/* El aviso habla del usuario conectado: en la vista de admin saldría el estado del admin, no el del dueño. */}
             {!adminView && <TrialStatusBanner />}
 
+            <PrimerosPasos totalReviews={stats.totalReviews} />
+
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
                 <StatCard title={t('businessDashboard.totalReviews')} value={stats.totalReviews} icon="fa-star" />
                 <StatCard title={t('businessDashboard.averageRating')} value={stats.averageRating.toFixed(1)} icon="fa-star-half-alt" />
@@ -126,7 +129,9 @@ const DashboardOverview: React.FC = () => {
             {/* Sección "Comparte tu empresa" — accesible para todos los planes,
                 permite obtener más reseñas de forma orgánica antes de pasar a
                 invitaciones automatizadas (planes pago). */}
-            <ShareBusinessCard businessName={business.name} businessSlug={business.slug} businessCountry={business.country} />
+            <div id="compartir-negocio" className="scroll-mt-24">
+                <ShareBusinessCard businessName={business.name} businessSlug={business.slug} businessCountry={business.country} />
+            </div>
 
             <div className="bg-white dark:bg-zinc-800 p-4 sm:p-5 md:p-6 rounded-lg sm:rounded-xl shadow-sm border dark:border-zinc-700">
                 <h2 className="text-lg sm:text-xl font-bold mb-3 sm:mb-4 dark:text-gray-100">{t('businessDashboard.ratingDistribution')}</h2>
