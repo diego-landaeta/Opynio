@@ -8,6 +8,8 @@ import Meta from '../Meta';
 import { COUNTRIES } from '../../constants';
 import { useTranslation, useI18n, localizedPathOrRoot } from '../../contexts/i18nContext';
 import { useCountry } from '../../contexts/CountryContext';
+import { useCountryName } from '../../utils/countryName';
+import { NEW_PRICING_ENABLED, TRIAL_MONTHS } from '../../utils/planPrices';
 import PasswordInput from '../PasswordInput';
 import AuthErrorText from '../auth/AuthErrorText';
 import { getAuthErrorInfo } from '../../utils/authErrors';
@@ -38,6 +40,7 @@ const RegisterPage: React.FC = () => {
 
     const t = useTranslation();
     const { language } = useI18n();
+    const nombrePais = useCountryName();
     const navigate = ReactRouterDOM.useNavigate();
     // Enlace a acceder dentro del pais de la URL y con el segmento en el idioma
     // de ese pais (mezclar /es con una ruta en ingles da 404).
@@ -254,7 +257,12 @@ const RegisterPage: React.FC = () => {
             />
             <div className="max-w-[95vw] sm:max-w-md mx-auto bg-white dark:bg-zinc-800 p-4 sm:p-6 md:p-8 rounded-xl shadow-lg mt-4 sm:mt-8 md:mt-10">
                 <h1 className="text-2xl sm:text-3xl font-bold mb-2 text-center text-brand-dark dark:text-gray-100">{t('registerPage.title')}</h1>
-                <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mb-4 sm:mb-6 text-center">{t('registerPage.subtitle')}</p>
+                <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mb-4 sm:mb-6 text-center">
+                    {t(registerType === 'business' ? 'registerPage.subtitleBusiness' : 'registerPage.subtitle')}
+                    {registerType === 'business' && NEW_PRICING_ENABLED && (
+                        <span className="block mt-1 font-semibold text-brand-green">{t('pricingPage.trialCta', { months: String(TRIAL_MONTHS) })}</span>
+                    )}
+                </p>
 
                 <div className="flex gap-2 p-1 bg-gray-100 dark:bg-zinc-900 rounded-lg mb-6 sm:mb-8">
                     <button onClick={() => setRegisterType('user')} className={`flex-1 py-2 px-2 sm:px-4 rounded-md text-sm sm:text-base font-semibold transition-all ${registerType === 'user' ? 'bg-white dark:bg-zinc-700 shadow' : 'bg-transparent text-gray-600 dark:text-gray-300'}`}>{t('registerPage.iAmAUser')}</button>
@@ -294,10 +302,10 @@ const RegisterPage: React.FC = () => {
                             <div>
                                 <label htmlFor="country" className="block text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('registerPage.businessCountry')}</label>
                                 <select id="country" name="country" value={formData.country} onChange={handleInputChange} required className="w-full p-2.5 sm:p-3 text-sm sm:text-base border border-gray-300 dark:border-zinc-600 rounded-lg focus:ring-2 focus:ring-brand-green focus:border-transparent bg-white dark:bg-zinc-800 text-gray-900 dark:text-gray-200">
-                                    {COUNTRIES.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
+                                    {COUNTRIES.map(c => <option key={c.code} value={c.code}>{nombrePais(c.code, c.name)}</option>)}
                                 </select>
                             </div>
-                            <p className="text-xs text-gray-500 dark:text-gray-400 !-mt-2 text-center">{t('registerPage.businessDetailsLater')}</p>
+                            <p className="text-xs text-gray-500 dark:text-gray-400 text-center">{t('registerPage.businessDetailsLater')}</p>
                         </>
                     )}
 
