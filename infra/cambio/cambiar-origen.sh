@@ -55,6 +55,10 @@ done
 [ "$(web_puesta)" != otra ] || fallo "la web publicada no es ninguna de las dos preparadas: hay que prepararlas otra vez"
 if [ "$destino" = vps ]; then
   curl -fsS -o /dev/null --max-time 20 "$SALUD_VPS" || fallo "el Supabase de este servidor no contesta"
+else
+  # El mapa de la nube tarda hasta 20 s la primera vez. Se pide ya, sin esperarlo: la vuelta no se retrasa por él.
+  mapa="$(sed -nE 's/^proxy_pass +([^;]+);.*/\1/p' "$ORIGEN/nube/sitemap.conf" || true)"
+  { curl -fsS -o /dev/null --max-time 60 "$mapa" >/dev/null 2>&1 || true; } &
 fi
 
 inicio=$(date +%s%N)
@@ -75,9 +79,15 @@ nginx -t 2>/dev/null
 nginx -s reload
 poner_web "$destino"
 sleep 1
-# grep -c y no -q: -q corta a la primera línea, curl falla al seguir escribiendo y con pipefail parecería una avería.
-curl -fsS --max-time 30 "$WEB/sitemap.xml" | grep -c '<loc>' >/dev/null
 curl -fsS --max-time 10 "$WEB/widget.js" | cmp -s - "$DIST/widget.js"
+# grep -c y no -q: -q corta a la primera línea, curl falla al seguir escribiendo y con pipefail parecería una avería.
+mapa_bien() { curl -fsS --max-time 30 "$WEB/sitemap.xml" 2>/dev/null | grep -c '<loc>' >/dev/null; }
+if [ "$destino" = vps ]; then
+  mapa_bien
+elif ! mapa_bien; then
+  # Al volver, el mapa solo avisa: deshacer la vuelta dejaría la web en el servidor del que se quiere salir.
+  echo "AVISO: la vuelta está hecha, pero el mapa del sitio no ha contestado en 30 s. Mirarlo en unos minutos: $WEB/sitemap.xml" >&2
+fi
 trap - ERR
 echo "Hecho: de $antes a $destino en $(( ($(date +%s%N) - inicio) / 1000000 )) ms, comprobación incluida."
 [ "$destino" = nube ] && echo "api.opynio.com sigue abierta: quien tenga la página nueva sin recargar aún la usa. Cerrar: touch $CERRADO"
