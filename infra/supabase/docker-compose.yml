@@ -96,6 +96,12 @@ services:
       GOTRUE_MAILER_SECURE_EMAIL_CHANGE_ENABLED: "false"
       GOTRUE_PASSWORD_MIN_LENGTH: 6
       GOTRUE_RATE_LIMIT_EMAIL_SENT: 30
+      # Límite de intentos por visitante, el mismo que en la nube. Sin la cabecera, Auth no limita nada: se
+      # podrían probar contraseñas sin fin. La pone nginx con la dirección real (ver nginx/api.opynio.com.conf).
+      GOTRUE_RATE_LIMIT_HEADER: X-Real-IP
+      GOTRUE_RATE_LIMIT_TOKEN_REFRESH: 150
+      GOTRUE_RATE_LIMIT_OTP: 30
+      GOTRUE_RATE_LIMIT_VERIFY: 30
       GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED: "true"
       GOTRUE_SECURITY_REFRESH_TOKEN_REUSE_INTERVAL: 10
       GOTRUE_MAILER_URLPATHS_INVITE: /auth/v1/verify
