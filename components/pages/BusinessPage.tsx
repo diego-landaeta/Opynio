@@ -705,7 +705,8 @@ const BusinessPage: React.FC = () => {
         // sameAs: web de la empresa y sus redes (las mismas URLs validadas que enlaza la ficha), sin repetir.
         const sameAs = Array.from(new Set([
             urlAbsoluta(websiteToDisplay),
-            socialHrefs.facebook, socialHrefs.instagram, socialHrefs.twitter, socialHrefs.linkedin,
+            // WhatsApp es un chat, no un perfil: no va en sameAs.
+            ...socialHrefs.filter(({ red }) => red !== 'whatsapp').map(({ href }) => href),
         ].filter((u): u is string => !!u)));
         if (sameAs.length > 0) data.sameAs = sameAs;
         // aggregateRating solo con reseñas publicadas: totalReviews y averageRating salen de review_stats_batch
