@@ -84,7 +84,7 @@ Las máquinas suman unos **4 minutos**. Con lo que se hace a mano y las pruebas,
 
 ## Cómo se ha probado
 
-- `prueba/probar.sh`, en un nginx 1.18 desechable (la versión del servidor): cambio, vuelta y cinco averías (servidor caído, fichero que falta, nginx que no valida, mapa que falla y web publicada después). En las cinco se queda todo como estaba.
+- `prueba/probar.sh`, en un nginx 1.18 desechable (la versión del servidor): cambio, vuelta y cinco averías (servidor caído, fichero que falta, nginx que no valida, mapa que falla y web publicada después). En las cinco se queda todo como estaba. Y dos al volver: el mapa de la nube tarda 40 s o no contesta. La vuelta se hace igual y sale un aviso, porque deshacerla dejaría la web en el servidor del que se quiere salir.
 - La web compilada con `api.opynio.com`, contra los datos del ensayo, a 1280 y 375 px: portada, buscador, empresas y acceso. Ninguna petición a la nube y ningún error.
 - El mapa del sitio, igual en los dos lados: 1.386 direcciones. La nube tardó 6,2 s y el servidor 0,5 s.
 - Los SQL del servidor nuevo, en el ensayo, dentro de una transacción que se deshace.
