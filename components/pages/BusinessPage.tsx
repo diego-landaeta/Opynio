@@ -34,6 +34,13 @@ const PAGE_SIZE = 20; // Reduced from 50 for better performance
 // Si la carga de la ficha no termina en este tiempo se muestra un error con
 // "Reintentar" en vez de dejar el spinner para siempre.
 const FICHA_TIMEOUT_MS = 15000;
+// Lo que la ficha espera a sus productos antes de pintarse. Si tardan mas, se
+// pinta sin ellos y entran despues.
+const PRODUCTOS_ESPERA_MS = 2500;
+const esperar = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
+// Un fallo pasajero de datos no debe dejar la ficha sin cargar: un reintento a 1,5 s.
+const conReintento = <T,>(pedir: () => Promise<T>): Promise<T> =>
+    pedir().catch(() => esperar(1500).then(pedir));
 // Normaliza una ruta para compararla: sin barra final y decodificada.
 const normalizarRuta = (p: string) => {
     const sinBarra = p.replace(/\/+$/, '');
@@ -289,6 +296,8 @@ const BusinessPage: React.FC = () => {
     const [reviews, setReviews] = useState<Review[]>([]);
     // Productos de la empresa con nota propia. 'all' = la ficha entera.
     const [products, setProducts] = useState<any[]>([]);
+    // Empresa cuyos productos ya llegaron con la carga de la ficha.
+    const productosCargadosDeRef = useRef<string | null>(null);
     const [productFilter, setProductFilter] = useState<string>('all');
     const reviewsSectionRef = useRef<HTMLDivElement>(null);
     // El producto elegido, si lo hay: lo usa el titulo de la lista.
@@ -1057,6 +1066,29 @@ const BusinessPage: React.FC = () => {
             // Una carga anterior (otra URL, reintento, tiempo agotado) ni pinta ni redirige.
             if (!vigente()) return;
 
+            // getBusinessBySlug devuelve null tanto si la empresa no existe como si
+            // la consulta falla. Antes de responder 404 se confirma por slug, sin
+            // cache y con hasta 3 intentos: si todos fallan es un error de carga
+            // (Reintentar, 503 para el prerender), no un 404.
+            if (!businessData && !isUuid) {
+                const esperas = [0, 1500, 3000];
+                for (const [intento, ms] of esperas.entries()) {
+                    if (ms) await esperar(ms);
+                    if (!vigente()) return;
+                    const { data, error: errorSlug } = await supabase
+                        .from('businesses')
+                        .select('*')
+                        .eq('slug', decodedIdentifier.toLowerCase())
+                        .maybeSingle();
+                    if (!errorSlug) {
+                        businessData = data;
+                        break;
+                    }
+                    if (intento === esperas.length - 1) throw errorSlug;
+                }
+                if (!vigente()) return;
+            }
+
             if (!businessData) {
                 setError('businessPage.businessNotFound');
                 return;
@@ -1120,11 +1152,20 @@ const BusinessPage: React.FC = () => {
             }
             // --- FIN URL CANONICA ---
 
-            const [distribution, counts] = await Promise.all([
-                getReviewRatingDistribution(businessData.id),
-                getReviewSourceCounts(businessData.id)
+            // Los productos se piden con el resto y se pintan a la vez: al llegar
+            // despues empujaban la ficha hacia abajo (CLS en movil).
+            const productosDeLaFicha = Promise.race([
+                getPublicBusinessProducts(businessData.id).then(list => list.filter(p => p.is_active)).catch(() => null),
+                esperar(PRODUCTOS_ESPERA_MS).then(() => null),
+            ]);
+            const [distribution, counts, productos] = await Promise.all([
+                conReintento(() => getReviewRatingDistribution(businessData.id)),
+                conReintento(() => getReviewSourceCounts(businessData.id)),
+                productosDeLaFicha
             ]);
             if (!vigente()) return;
+            productosCargadosDeRef.current = productos ? businessData.id : null;
+            setProducts(productos ?? []);
             setBusiness(businessData);
             setRatingDistribution(distribution);
             setSourceCounts(counts);
@@ -1199,6 +1240,8 @@ const BusinessPage: React.FC = () => {
         // Otra empresa (la pagina no se desmonta al ir de una ficha a otra):
         // el producto elegido en la anterior aqui no existe y dejaria la lista vacia.
         setProductFilter('all');
+        // Ya vinieron con la ficha: no se vacian ni se piden otra vez.
+        if (business?.id && productosCargadosDeRef.current === business.id) return;
         setProducts([]);
         if (!business?.id) return;
         let cancelled = false;
@@ -1278,12 +1321,13 @@ const BusinessPage: React.FC = () => {
         });
     }, [business?.id, business?.name, user?.email, user?.id]);
 
-    // La carga fallo o tardo demasiado: nunca spinner infinito. noindex para
-    // que un buscador no guarde este estado como si fuera la ficha.
+    // La carga fallo o tardo demasiado: nunca spinner infinito. Sin <Meta noindex>
+    // a proposito: el prerender convierte «noindex, nofollow» en un 404. Con
+    // prerender-status-code responde 503 y el buscador vuelve mas tarde.
     if (loadFailed) {
         return (
             <>
-                <Meta title={t('businessPage.fichaLoadErrorTitle')} description={t('businessPage.fichaLoadErrorMessage')} noindex />
+                <meta name="prerender-status-code" content="503" />
                 <div role="alert" className="max-w-md mx-auto my-12 sm:my-16 text-center bg-white dark:bg-zinc-800 p-6 sm:p-8 rounded-xl shadow-lg border border-gray-200 dark:border-zinc-700">
                     <div className="text-3xl sm:text-4xl text-gray-300 dark:text-gray-600 mb-3">
                         <i className="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>

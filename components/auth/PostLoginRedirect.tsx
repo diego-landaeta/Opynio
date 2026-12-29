@@ -85,12 +85,11 @@ const PostLoginRedirect: React.FC = () => {
             const intent = detectBusinessSignUpIntent(searchParams, user?.user_metadata);
             const pendingBusinessSignUp = intent.wants && profile.role === 'authenticated';
 
-            // Registro completado (issue #18) de quien se da de alta con Google:
-            // su cuenta se crea en esta misma entrada. Una vez por cuenta (ver
-            // utils/registrationOnce.ts). Si viene a dar de alta una empresa,
-            // cuenta al terminar el asistente, no aqui.
-            if (!intent.wants && user && isFreshOAuthSignUp(user)) {
-                trackCompleteRegistration('user', { id: user.id, email: user.email });
+            // Registro completado de quien se da de alta con Google: su cuenta se
+            // crea en esta misma entrada, sea usuario o empresa. Una vez por
+            // cuenta (ver utils/registrationOnce.ts).
+            if (user && isFreshOAuthSignUp(user)) {
+                trackCompleteRegistration(intent.wants ? 'business' : 'user', { id: user.id, email: user.email });
             }
 
             // Volver a la pagina que pidio el login (ver LoginPage). Solo rutas

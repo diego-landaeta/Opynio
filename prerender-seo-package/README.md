@@ -1,5 +1,12 @@
 # Paquete de Configuración Prerender SEO para Opynio
 
+> ## ⚠️ Estado real en producción (comprobado el 22/12/2026)
+> - El que responde a Google es **`/var/www/web.opynio.com/prerender/server.js`**, puerto **3002**, con PM2: `pm2 restart prerender-opynio`.
+> - `server/server.js` de este paquete es **idéntico** a ese archivo. Antes de cambiarlo: copia de seguridad y prueba en otro puerto.
+> - `/opt/prerender-simple`, `/opt/prerender`, el puerto 3001 y el servicio `prerender` de systemd son **antiguos y no atienden a Google**. Lo que sigue en este README, `INSTALACION.md`, `nginx/` y `scripts/` describe esa instalación vieja: no usarlo para desplegar.
+> - La configuración de nginx en uso es `/etc/nginx/sites-available/web.opynio.com`.
+> - La web se sirve desde `/var/www/web.opynio.com/dist`. `dist/blog` y `robots.txt` se editan también en el servidor: no borrar la carpeta al subir una versión.
+
 ## Descripción
 
 Este paquete contiene todos los archivos necesarios para configurar el sistema de pre-rendering en el servidor VPS de Opynio. El sistema mejora el SEO permitiendo que los bots de búsqueda (Google, Bing, etc.) reciban HTML completamente renderizado.
