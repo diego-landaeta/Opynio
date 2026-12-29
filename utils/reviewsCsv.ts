@@ -45,6 +45,21 @@ const ALIASES: Record<keyof CsvReviewRow, string[]> = {
 const normalizeHeader = (h: string): string =>
     h.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().replace(/[\s-]+/g, '_');
 
+/**
+ * Bytes del fichero a texto. Excel en español guarda «CSV (delimitado por comas)» en Windows-1252, no en UTF-8:
+ * leído como UTF-8, «Puntuación» no se reconocía y se rechazaba el fichero entero. «Texto Unicode» sale en UTF-16.
+ */
+export function decodeCsv(bytes: ArrayBuffer): string {
+    const b = new Uint8Array(bytes);
+    if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder('utf-16le').decode(b);
+    if (b[0] === 0xfe && b[1] === 0xff) return new TextDecoder('utf-16be').decode(b);
+    try {
+        return new TextDecoder('utf-8', { fatal: true }).decode(b);
+    } catch {
+        return new TextDecoder('windows-1252').decode(b);
+    }
+}
+
 /** Separa un CSV (RFC 4180: comillas dobles, "" dentro de comillas, saltos de línea dentro de un campo). */
 export function splitCsv(input: string, delimiter: string): string[][] {
     const text = input.replace(/^\uFEFF/, '');

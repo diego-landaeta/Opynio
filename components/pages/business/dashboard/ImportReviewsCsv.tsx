@@ -11,6 +11,7 @@ import { useTranslation } from '../../../../contexts/i18nContext';
 import { effectivePlan, hasPlanAccess } from '../../../../utils/planFeatures';
 import { usePricingHref } from './useDashboardSections';
 import {
+    decodeCsv,
     parseReviewsCsv,
     CSV_MAX_ROWS,
     CSV_TEMPLATE,
@@ -56,7 +57,7 @@ const ImportReviewsCsv: React.FC<{ businessId: string; onImported: () => void }>
         setResult(null);
         if (!file) return;
         setFileName(file.name);
-        setParsed(parseReviewsCsv(await file.text()));
+        setParsed(parseReviewsCsv(decodeCsv(await file.arrayBuffer())));
     };
 
     const reset = () => {
