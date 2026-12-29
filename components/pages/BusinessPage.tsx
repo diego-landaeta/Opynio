@@ -1373,8 +1373,15 @@ const BusinessPage: React.FC = () => {
                                     <OwnBusinessBadge business={business} size="md" className="self-start" />
                                 </div>
                                 <div className="flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-1 mt-1.5 sm:mt-2">
-                                    <div className="flex items-center gap-1 sm:gap-1.5"><StarRating rating={averageRating} /><span className="font-bold text-xs sm:text-sm md:text-base text-gray-700 dark:text-gray-200">{averageRating.toFixed(1)}</span></div>
-                                    <span className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">{totalReviews} {totalReviews === 1 ? t('common.review') : t('common.reviews')}</span>
+                                    {/* Sin reseñas, «0,0» con las estrellas vacías se lee como una mala nota. */}
+                                    {totalReviews === 0 ? (
+                                        <span className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">{t('businessWizard.previewNoReviews')}</span>
+                                    ) : (
+                                        <>
+                                            <div className="flex items-center gap-1 sm:gap-1.5"><StarRating rating={averageRating} /><span className="font-bold text-xs sm:text-sm md:text-base text-gray-700 dark:text-gray-200">{averageRating.toFixed(1)}</span></div>
+                                            <span className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">{totalReviews} {totalReviews === 1 ? t('common.review') : t('common.reviews')}</span>
+                                        </>
+                                    )}
                                 </div>
                                 {/* Ficha de otro país que el de búsqueda del usuario: se indica
                                     con discreción. Ni el idioma ni el selector de país cambian. */}
