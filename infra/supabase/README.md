@@ -51,6 +51,8 @@ certbot certonly --webroot -w /var/www/api.opynio.com -d api.opynio.com --deploy
 
 Después, el fichero entero. Siempre `nginx -t` antes de recargar: el nginx es de todas las webs del servidor.
 
+Entre prueba y prueba se cierra desde fuera, sin parar nada ni recargar nginx: `touch /var/www/api.opynio.com/CERRADO`. Para abrirla, se borra. Cerrada, tampoco salen los correos de acceso: Auth llama a su función por la dirección pública.
+
 Para pasar las pruebas por la dirección pública: `API_BASE=https://api.opynio.com node ensayo/probar.mjs` (con Node 20, `node --experimental-websocket`).
 
 ## El ensayo
@@ -68,17 +70,6 @@ Hecho en local el 29/12/2026 con la copia de ese día: carga sin errores en algo
 
 Sin probar: entrar con Google, un cobro y un correo de verdad. En el ensayo van apagados.
 
-## El día del cambio
+## El día del cambio y la vuelta atrás
 
-- Google: añadir `https://api.opynio.com/auth/v1/callback` antes de cambiar nada.
-- Stripe: webhook nuevo hacia `https://api.opynio.com/functions/v1/stripe-webhook`, con su propio secreto de firma.
-- Vault: crear `cron_secret`, `brevo_api_key` y `send_email_hook_secret`.
-- Tareas programadas: volver a crearlas. `monthly_rescrape` y `trial-ending-reminder-daily` llevan escrita la dirección antigua.
-- La web: `VITE_SUPABASE_URL`, el valor de reserva de `constants.ts` y los `preconnect` de `index.html`.
-- El widget: `API_URL` de `public/widget.js`, subiendo su versión.
-- Parar las escrituras, repetir la copia y comparar antes de abrir.
-- El proyecto antiguo sigue encendido unos días, por las webs con el widget guardado en caché.
-
-## Vuelta atrás
-
-Mientras el proyecto antiguo siga encendido, basta con volver a publicar la web y el widget anteriores. Lo escrito en el servidor nuevo desde el cambio no pasa solo al antiguo: decidirlo pronto.
+Pasos, tiempos medidos y el comando para cambiar y volver: [`../cambio/README.md`](../cambio/README.md).

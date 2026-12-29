@@ -5,7 +5,9 @@
 // Para el SERVICE_ROLE_KEY de Supabase y el STRIPE_SECRET_KEY: NUNCA aquí —
 // viven en los secrets de Edge Functions (Supabase los inyecta como envs).
 
-const SUPABASE_URL_FALLBACK = 'https://hvtrrhxeqrsnjxhngdsj.supabase.co';
+// Dirección de la API si no se pone VITE_SUPABASE_URL. Esa variable es la única que hay que cambiar para
+// mover la web a otro servidor: vite.config.ts la lleva también a index.html y al widget.
+export const SUPABASE_URL_FALLBACK = 'https://hvtrrhxeqrsnjxhngdsj.supabase.co';
 const SUPABASE_ANON_KEY_FALLBACK = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh2dHJyaHhlcXJzbmp4aG5nZHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ2ODU4MjAsImV4cCI6MjA3MDI2MTgyMH0.9pkukI3fhJ3ce8RQyyrD88mZ7oEk7VcmYLQCvgE07vU';
 const STRIPE_PUBLISHABLE_KEY_FALLBACK = 'pk_live_51SH1BWRJqlZctcvhLsSCz7wgkGP7LUJ0UlPuIm58v65IbCLcRaC6h6ZQNp7cWWk5GwqzJA1S8zf58DynCLqMYf1x00lSMzGhbM';
 
@@ -14,6 +16,9 @@ const STRIPE_PUBLISHABLE_KEY_FALLBACK = 'pk_live_51SH1BWRJqlZctcvhLsSCz7wgkGP7LU
 const env: Record<string, string | undefined> = (typeof import.meta !== 'undefined' && (import.meta as any).env) || {};
 
 export const SUPABASE_URL = env.VITE_SUPABASE_URL || SUPABASE_URL_FALLBACK;
+// Nombre con el que el navegador guarda la sesión. supabase-js lo saca de la dirección: sin fijarlo,
+// cambiar de servidor cerraría la sesión a todo el mundo. En local se deja el suyo.
+export const SUPABASE_STORAGE_KEY = SUPABASE_URL.startsWith('https://') ? 'sb-hvtrrhxeqrsnjxhngdsj-auth-token' : undefined;
 export const SUPABASE_ANON_KEY = env.VITE_SUPABASE_ANON_KEY || SUPABASE_ANON_KEY_FALLBACK;
 export const STRIPE_PUBLISHABLE_KEY = env.VITE_STRIPE_PUBLISHABLE_KEY || STRIPE_PUBLISHABLE_KEY_FALLBACK;
 

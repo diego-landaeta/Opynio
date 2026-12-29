@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { SUPABASE_URL_FALLBACK } from './constants';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -41,6 +42,32 @@ function checkLocalePaths(): Plugin {
       const msg = '[check-locale-paths] contexts/localePaths.generated.ts no coincide con locales/*.ts. Ejecuta: npm run gen:locale-paths';
       if (isBuild) throw new Error(msg);
       console.warn(`⚠️  ${msg}`);
+    },
+  };
+}
+
+// La dirección de la API sale de una sola variable, VITE_SUPABASE_URL. index.html (preconnect) y
+// public/widget.js (respaldo) no pasan por import.meta.env: se cambian aquí, en lo que se publica.
+function origenApi(): Plugin {
+  let origen = SUPABASE_URL_FALLBACK;
+  let outDir = '';
+  return {
+    name: 'origen-api',
+    configResolved(config) {
+      const puesta = (config.env.VITE_SUPABASE_URL || SUPABASE_URL_FALLBACK).trim();
+      const url = new URL(puesta);
+      if (url.origin !== puesta.replace(/\/$/, '')) throw new Error('[origen-api] VITE_SUPABASE_URL tiene que ser solo el origen, sin ruta');
+      origen = url.origin;
+      outDir = path.resolve(config.root, config.build.outDir);
+      if (config.command === 'build') console.log(`[origen-api] ${origen}`);
+    },
+    transformIndexHtml: (html) => html.split(SUPABASE_URL_FALLBACK).join(origen),
+    closeBundle() {
+      const widget = path.join(outDir, 'widget.js');
+      if (!fs.existsSync(widget)) return;
+      const js = fs.readFileSync(widget, 'utf-8');
+      if (!js.includes(SUPABASE_URL_FALLBACK)) throw new Error('[origen-api] widget.js ya no lleva la dirección de respaldo: revisar este paso');
+      fs.writeFileSync(widget, js.split(SUPABASE_URL_FALLBACK).join(origen), 'utf-8');
     },
   };
 }
@@ -123,7 +150,7 @@ function injectPublicPagePreloads(): Plugin {
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [guardDockerEnv(), checkLocalePaths(), react(), injectPublicPagePreloads()],
+  plugins: [guardDockerEnv(), checkLocalePaths(), react(), origenApi(), injectPublicPagePreloads()],
   server: {
     port: 3000,
     open: true,
