@@ -84,7 +84,8 @@ function rellenar(html: string, vars: Record<string, string>): string {
 
 // Mismo enlace que construye Auth con el SMTP: /auth/v1/verify vuelve a redirect_to.
 function enlaceVerificacion(tokenHash: string, tipo: string, redirectTo: string | undefined): string {
-  const base = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/$/, "");
+  // En nuestro servidor SUPABASE_URL es la dirección interna, que no se abre desde fuera.
+  const base = (Deno.env.get("SUPABASE_PUBLIC_URL") || Deno.env.get("SUPABASE_URL") || "").replace(/\/$/, "");
   const url = new URL(`${base}/auth/v1/verify`);
   url.searchParams.set("token", tokenHash);
   url.searchParams.set("type", tipo);

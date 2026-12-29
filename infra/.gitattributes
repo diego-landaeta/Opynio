@@ -1,0 +1,2 @@
+# Esto se monta dentro de contenedores Linux: con saltos de línea de Windows los .sh no arrancan.
+* text=auto eol=lf

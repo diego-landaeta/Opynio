@@ -30,9 +30,8 @@ server {
 
     # SITEMAP PROXY
     location = /sitemap.xml {
-        proxy_pass https://hvtrrhxeqrsnjxhngdsj.supabase.co/functions/v1/generate-sitemap;
-        proxy_ssl_server_name on;
-        proxy_set_header Host hvtrrhxeqrsnjxhngdsj.supabase.co;
+        # La nube o nuestro servidor, según el enlace «actual» (infra/cambio).
+        include /etc/nginx/snippets/opynio-origen/actual/sitemap.conf;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;

@@ -3,7 +3,7 @@ import { slugify } from '../utils/slugify';
 import { normalizeBusinessNameKey, businessNameCandidatePattern } from '../utils/businessName';
 import { detectImageKind, IMAGE_KIND_MIME, IMAGE_KIND_EXT } from '../utils/imageSignature';
 import type { ReviewSubject, Notification, LogoTone } from '../types';
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../constants';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_STORAGE_KEY } from '../constants';
 
 // Initialize Supabase client - Updated 2025-12-16 with performance optimizations
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || SUPABASE_URL;
@@ -14,6 +14,7 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: true,
+    ...(SUPABASE_STORAGE_KEY ? { storageKey: SUPABASE_STORAGE_KEY } : {}),
   },
   global: {
     headers: {
