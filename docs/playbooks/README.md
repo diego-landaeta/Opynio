@@ -14,8 +14,8 @@ Procedimientos paso a paso para operaciones repetitivas. Cada playbook está pen
 
 | Playbook | Estado |
 | - | - |
-| `add-business.md` | TODO — pasos para registrar empresa manualmente vs scraping bulk |
-| `add-review.md` | TODO — flujo de creación de reseña, moderación, importación TrustIndex/Google |
+| `add-business.md` | TODO — pasos para registrar empresa manualmente |
+| `add-review.md` | TODO — flujo de creación de reseña, moderación, importación por CSV |
 | `add-country.md` | TODO — añadir país (sólo país, sin idioma nuevo) — implica tocar `COUNTRIES`, `SEDE_COUNTRIES`, `countries.*` en los 11 locales, `Meta.tsx` hreflang si aplica, mapas de timezone, etc. |
 | `add-edge-function.md` | TODO — patrón base de Edge Function en Supabase (CORS, auth, errores, secrets) |
 

@@ -1,8 +1,7 @@
 // supabase/functions/_shared/requireAdmin.ts
 //
-// Comprobacion comun para las funciones que gastan cuota de APIs de pago
-// (SerpAPI, TrustIndex). Antes bastaba la anon key, que es publica porque va
-// en el bundle: cualquiera podia consumir la cuota a cargo de Opynio.
+// Comprobacion comun para las funciones que solo puede usar un admin. La anon
+// key no basta: es publica porque va en el bundle y cualquiera podria llamarlas.
 //
 // Devuelve null si quien llama es admin, o una Response 401/403 lista para
 // devolver. Se comprueba ANTES de leer secretos, para que un anonimo no pueda
