@@ -2146,8 +2146,6 @@ export default {
     whatsNew_v1_5_0_title: "Nya support- och anpassningsverktyg",
     whatsNew_v1_5_0_f1_title: "Integrerat supportsystem",
     whatsNew_v1_5_0_f1_desc: "Nytt supportområde där du kan rapportera buggar, göra anspråk på företag och bestrida recensioner direkt från plattformen.",
-    whatsNew_v1_5_0_f2_title: "Migrering från TrustIndex",
-    whatsNew_v1_5_0_f2_desc: "Du kan nu importera dina TrustIndex-recensioner för att samla ditt online-rykte på ett ställe.",
     whatsNew_v1_5_0_f3_title: "Unika användarnamn",
     whatsNew_v1_5_0_f3_desc: "Vi har infört unika användarnamn för bättre personalisering och en säkrare gemenskap.",
     whatsNew_v1_0_0_date: "Juli 2025",

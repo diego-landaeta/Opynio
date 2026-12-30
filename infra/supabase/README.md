@@ -23,7 +23,7 @@ El panel (`studio` y `meta`) no está encendido. Ocupa hasta 960 MB más: se lev
 
 - La base no publica puertos. La puerta de entrada escucha solo en `127.0.0.1:8300`; nginx pone el HTTPS delante.
 - La puerta de entrada no lleva al panel ni a `postgres-meta`: esas rutas contestan 404.
-- `FUNCTIONS_PUBLIC`: el montaje oficial pide JWT a todas las funciones o a ninguna. Aquí, como en la nube, las siete de `verify_jwt = false` van sin él.
+- `FUNCTIONS_PUBLIC`: el montaje oficial pide JWT a todas las funciones o a ninguna. Aquí, como en la nube, las seis de `verify_jwt = false` van sin él.
 - Sin analítica, pooler ni transformación de imágenes.
 - No se carga `privileges.sql`: en la nube, las tablas nuevas de `public` nacen con permisos para la API y el código cuenta con ello.
 

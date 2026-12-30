@@ -2458,8 +2458,6 @@ export default {
     whatsNew_v1_5_0_title: "Nuevas Herramientas de Soporte y Personalización",
     whatsNew_v1_5_0_f1_title: "Sistema de Soporte Integrado",
     whatsNew_v1_5_0_f1_desc: "Nueva área de soporte donde puedes reportar errores, reclamar empresas y disputar reseñas directamente desde la plataforma.",
-    whatsNew_v1_5_0_f2_title: "Migración desde TrustIndex",
-    whatsNew_v1_5_0_f2_desc: "Ahora puedes importar tus reseñas de TrustIndex para unificar tu reputación online en un solo lugar.",
     whatsNew_v1_5_0_f3_title: "Nombres de Usuario Únicos",
     whatsNew_v1_5_0_f3_desc: "Hemos introducido nombres de usuario únicos para una mejor personalización y una comunidad más segura.",
     whatsNew_v1_0_0_date: "Julio 2025",

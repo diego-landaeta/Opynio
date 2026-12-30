@@ -2147,8 +2147,6 @@ export default {
     whatsNew_v1_5_0_title: "새로운 지원 및 사용자 정의 도구",
     whatsNew_v1_5_0_f1_title: "통합 지원 시스템",
     whatsNew_v1_5_0_f1_desc: "플랫폼에서 직접 버그를 신고하고, 회사를 클레임하며, 리뷰에 이의를 제기할 수 있는 새로운 지원 영역.",
-    whatsNew_v1_5_0_f2_title: "TrustIndex에서 마이그레이션",
-    whatsNew_v1_5_0_f2_desc: "이제 TrustIndex 리뷰를 가져와 한 곳에서 온라인 평판을 통합할 수 있습니다.",
     whatsNew_v1_5_0_f3_title: "고유한 사용자명",
     whatsNew_v1_5_0_f3_desc: "더 나은 개인화와 더 안전한 커뮤니티를 위해 고유한 사용자명을 도입했습니다.",
     whatsNew_v1_0_0_date: "2025년 7월",

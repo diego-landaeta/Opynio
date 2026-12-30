@@ -2144,8 +2144,6 @@ export default {
     whatsNew_v1_5_0_title: "Noves Eines de Suport i Personalització",
     whatsNew_v1_5_0_f1_title: "Sistema de Suport Integrat",
     whatsNew_v1_5_0_f1_desc: "Nova secció de suport on pots reportar errors, reclamar empreses i apel·lar ressenyes directament des de la plataforma.",
-    whatsNew_v1_5_0_f2_title: "Migració des de TrustIndex",
-    whatsNew_v1_5_0_f2_desc: "Ara pots importar les teves ressenyes des de TrustIndex per unificar la teva reputació en línia en un sol lloc.",
     whatsNew_v1_5_0_f3_title: "Noms d'Usuari Únics",
     whatsNew_v1_5_0_f3_desc: "Hem introduït noms d'usuari únics per a una major personalització i una comunitat més segura.",
     whatsNew_v1_0_0_date: "Juliol 2025",

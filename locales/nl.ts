@@ -2147,8 +2147,6 @@ export default {
     whatsNew_v1_5_0_title: "Nieuwe support- en aanpassingstools",
     whatsNew_v1_5_0_f1_title: "Geïntegreerd supportsysteem",
     whatsNew_v1_5_0_f1_desc: "Nieuw supportgebied waar je bugs kunt melden, bedrijven kunt claimen en beoordelingen kunt betwisten rechtstreeks vanaf het platform.",
-    whatsNew_v1_5_0_f2_title: "Migratie van TrustIndex",
-    whatsNew_v1_5_0_f2_desc: "Je kunt nu je TrustIndex-beoordelingen importeren om je online reputatie op één plek te verenigen.",
     whatsNew_v1_5_0_f3_title: "Unieke gebruikersnamen",
     whatsNew_v1_5_0_f3_desc: "We hebben unieke gebruikersnamen geïntroduceerd voor betere personalisatie en een veiligere community.",
     whatsNew_v1_0_0_date: "Juli 2025",

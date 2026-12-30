@@ -2168,8 +2168,6 @@ export default {
     whatsNew_v1_5_0_title: "Nuovi Strumenti di Supporto e Personalizzazione",
     whatsNew_v1_5_0_f1_title: "Sistema di Supporto Integrato",
     whatsNew_v1_5_0_f1_desc: "Nuova sezione di supporto dove puoi segnalare bug, reclamare aziende e appellare recensioni direttamente dalla piattaforma.",
-    whatsNew_v1_5_0_f2_title: "Migrazione da TrustIndex",
-    whatsNew_v1_5_0_f2_desc: "Ora puoi importare le tue recensioni da TrustIndex per unificare la tua reputazione online in un unico posto.",
     whatsNew_v1_5_0_f3_title: "Nomi Utente Unici",
     whatsNew_v1_5_0_f3_desc: "Abbiamo introdotto nomi utente unici per una maggiore personalizzazione e una comunità più sicura.",
     whatsNew_v1_0_0_date: "Luglio 2025",

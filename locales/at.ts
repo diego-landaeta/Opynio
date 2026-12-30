@@ -2144,8 +2144,6 @@ export default {
     whatsNew_v1_5_0_title: "Neue Support- und Anpassungstools",
     whatsNew_v1_5_0_f1_title: "Integriertes Support-System",
     whatsNew_v1_5_0_f1_desc: "Neuer Support-Bereich, in dem Sie Fehler melden, Unternehmen beanspruchen und Bewertungen direkt von der Plattform aus anfechten können.",
-    whatsNew_v1_5_0_f2_title: "Migration von TrustIndex",
-    whatsNew_v1_5_0_f2_desc: "Sie können jetzt Ihre Bewertungen von TrustIndex importieren, um Ihre Online-Reputation an einem Ort zu vereinheitlichen.",
     whatsNew_v1_5_0_f3_title: "Eindeutige Benutzernamen",
     whatsNew_v1_5_0_f3_desc: "Wir haben eindeutige Benutzernamen für eine bessere Anpassung und eine sicherere Community eingeführt.",
     whatsNew_v1_0_0_date: "Juli 2025",

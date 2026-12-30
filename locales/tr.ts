@@ -1873,8 +1873,6 @@ export default {
     whatsNew_v1_5_0_title: 'Yeni Destek ve Özelleştirme Araçları',
     whatsNew_v1_5_0_f1_title: 'Entegre Destek Sistemi',
     whatsNew_v1_5_0_f1_desc: 'Hata bildirebileceğiniz, işletme sahiplenebileceğiniz ve yorumlara itiraz edebileceğiniz yeni destek alanı, doğrudan platform üzerinden.',
-    whatsNew_v1_5_0_f2_title: 'TrustIndex\'ten Taşıma',
-    whatsNew_v1_5_0_f2_desc: 'Artık çevrimiçi itibarınızı tek bir yerde toplamak için TrustIndex yorumlarınızı içe aktarabilirsiniz.',
     whatsNew_v1_5_0_f3_title: 'Benzersiz Kullanıcı Adları',
     whatsNew_v1_5_0_f3_desc: 'Daha iyi kişiselleştirme ve daha güvenli bir topluluk için benzersiz kullanıcı adlarını devreye aldık.',
     whatsNew_v1_0_0_date: 'Temmuz 2025',

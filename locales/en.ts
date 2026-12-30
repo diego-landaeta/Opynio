@@ -2148,8 +2148,6 @@ export default {
     whatsNew_v1_5_0_title: "New Support and Customization Tools",
     whatsNew_v1_5_0_f1_title: "Integrated Support System",
     whatsNew_v1_5_0_f1_desc: "New support area where you can report bugs, claim businesses, and dispute reviews directly from the platform.",
-    whatsNew_v1_5_0_f2_title: "Migration from TrustIndex",
-    whatsNew_v1_5_0_f2_desc: "You can now import your TrustIndex reviews to unify your online reputation in one place.",
     whatsNew_v1_5_0_f3_title: "Unique Usernames",
     whatsNew_v1_5_0_f3_desc: "We\'ve introduced unique usernames for better personalization and a safer community.",
     whatsNew_v1_0_0_date: "July 2025",

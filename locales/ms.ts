@@ -2149,8 +2149,6 @@ export default {
     whatsNew_v1_5_0_title: "Alat Sokongan dan Penyesuaian Baharu",
     whatsNew_v1_5_0_f1_title: "Sistem Sokongan Bersepadu",
     whatsNew_v1_5_0_f1_desc: "Kawasan sokongan baharu di mana anda boleh melaporkan pepijat, menuntut perniagaan dan mempertikaikan ulasan terus dari platform.",
-    whatsNew_v1_5_0_f2_title: "Migrasi dari TrustIndex",
-    whatsNew_v1_5_0_f2_desc: "Anda kini boleh mengimport ulasan TrustIndex anda untuk menyatukan reputasi dalam talian anda di satu tempat.",
     whatsNew_v1_5_0_f3_title: "Nama Pengguna Unik",
     whatsNew_v1_5_0_f3_desc: "Kami telah memperkenalkan nama pengguna unik untuk peribadikan yang lebih baik dan komuniti yang lebih selamat.",
     whatsNew_v1_0_0_date: "Julai 2025",

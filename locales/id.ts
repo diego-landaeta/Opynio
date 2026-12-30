@@ -2149,8 +2149,6 @@ export default {
     whatsNew_v1_5_0_title: "Alat Dukungan dan Kustomisasi Baru",
     whatsNew_v1_5_0_f1_title: "Sistem Dukungan Terintegrasi",
     whatsNew_v1_5_0_f1_desc: "Area dukungan baru tempat Anda dapat melaporkan bug, mengklaim bisnis, dan mengajukan banding ulasan langsung dari platform.",
-    whatsNew_v1_5_0_f2_title: "Migrasi dari TrustIndex",
-    whatsNew_v1_5_0_f2_desc: "Anda kini dapat mengimpor ulasan TrustIndex untuk menyatukan reputasi online Anda di satu tempat.",
     whatsNew_v1_5_0_f3_title: "Nama Pengguna Unik",
     whatsNew_v1_5_0_f3_desc: "Kami telah memperkenalkan nama pengguna unik untuk personalisasi yang lebih baik dan komunitas yang lebih aman.",
     whatsNew_v1_0_0_date: "Juli 2025",

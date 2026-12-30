@@ -2143,8 +2143,6 @@ export default {
     whatsNew_v1_5_0_title: "新支持工具和自定义",
     whatsNew_v1_5_0_f1_title: "集成支持系统",
     whatsNew_v1_5_0_f1_desc: "新的支持区域，您可以直接从平台报告错误、申请企业和对评论提出异议。",
-    whatsNew_v1_5_0_f2_title: "从 TrustIndex 迁移",
-    whatsNew_v1_5_0_f2_desc: "现在您可以导入 TrustIndex 的评论，在一个地方统一您的在线声誉。",
     whatsNew_v1_5_0_f3_title: "唯一用户名",
     whatsNew_v1_5_0_f3_desc: "我们引入了唯一用户名，以实现更好的个性化和更安全的社区。",
     whatsNew_v1_0_0_date: "2025年7月",

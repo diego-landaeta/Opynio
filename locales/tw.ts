@@ -2145,8 +2145,6 @@ export default {
     whatsNew_v1_5_0_title: "新支援工具與自訂",
     whatsNew_v1_5_0_f1_title: "整合支援系統",
     whatsNew_v1_5_0_f1_desc: "新的支援區域，您可以直接從平台回報錯誤、認領企業和對評論提出異議。",
-    whatsNew_v1_5_0_f2_title: "從 TrustIndex 遷移",
-    whatsNew_v1_5_0_f2_desc: "現在您可以匯入 TrustIndex 的評論，在一個地方統一您的線上聲譽。",
     whatsNew_v1_5_0_f3_title: "唯一使用者名稱",
     whatsNew_v1_5_0_f3_desc: "我們引入了唯一使用者名稱，以實現更好的個人化和更安全的社群。",
     whatsNew_v1_0_0_date: "2025年7月",

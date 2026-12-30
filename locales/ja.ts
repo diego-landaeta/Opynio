@@ -2146,8 +2146,6 @@ export default {
     whatsNew_v1_5_0_title: "新しいサポートとカスタマイズツール",
     whatsNew_v1_5_0_f1_title: "統合サポートシステム",
     whatsNew_v1_5_0_f1_desc: "プラットフォームから直接バグを報告し、会社を申請し、レビューに異議申し立てができる新しいサポートエリア。",
-    whatsNew_v1_5_0_f2_title: "TrustIndexからの移行",
-    whatsNew_v1_5_0_f2_desc: "TrustIndexのレビューをインポートして、オンライン評判を1か所に統一できるようになりました。",
     whatsNew_v1_5_0_f3_title: "一意のユーザー名",
     whatsNew_v1_5_0_f3_desc: "より良いパーソナライゼーションとより安全なコミュニティのために一意のユーザー名を導入しました。",
     whatsNew_v1_0_0_date: "2025年7月",

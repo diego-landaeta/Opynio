@@ -2149,8 +2149,6 @@ export default {
     whatsNew_v1_5_0_title: "Công cụ hỗ trợ và tùy chỉnh mới",
     whatsNew_v1_5_0_f1_title: "Hệ thống hỗ trợ tích hợp",
     whatsNew_v1_5_0_f1_desc: "Khu vực hỗ trợ mới nơi bạn có thể báo cáo lỗi, yêu cầu xác nhận doanh nghiệp và khiếu nại đánh giá trực tiếp từ nền tảng.",
-    whatsNew_v1_5_0_f2_title: "Chuyển đổi từ TrustIndex",
-    whatsNew_v1_5_0_f2_desc: "Bây giờ bạn có thể nhập đánh giá TrustIndex để thống nhất danh tiếng trực tuyến tại một nơi.",
     whatsNew_v1_5_0_f3_title: "Tên người dùng duy nhất",
     whatsNew_v1_5_0_f3_desc: "Chúng tôi đã giới thiệu tên người dùng duy nhất để cá nhân hóa tốt hơn và cộng đồng an toàn hơn.",
     whatsNew_v1_0_0_date: "Tháng 7 năm 2025",

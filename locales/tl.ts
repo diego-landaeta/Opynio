@@ -2148,8 +2148,6 @@ export default {
     whatsNew_v1_5_0_title: "Mga Bagong Support at Customization Tool",
     whatsNew_v1_5_0_f1_title: "Integrated Support System",
     whatsNew_v1_5_0_f1_desc: "Bagong support area kung saan maaari kang mag-report ng mga bug, mag-claim ng mga negosyo, at mag-dispute ng mga review nang direkta mula sa platform.",
-    whatsNew_v1_5_0_f2_title: "Migration mula sa TrustIndex",
-    whatsNew_v1_5_0_f2_desc: "Maaari mo nang i-import ang iyong mga TrustIndex review upang pag-isahin ang iyong online reputation sa isang lugar.",
     whatsNew_v1_5_0_f3_title: "Unique Usernames",
     whatsNew_v1_5_0_f3_desc: "Ipinakilala namin ang unique usernames para sa mas mahusay na personalization at mas ligtas na komunidad.",
     whatsNew_v1_0_0_date: "Hulyo 2025",

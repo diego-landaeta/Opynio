@@ -112,13 +112,6 @@ export const updates: Update[] = [
                 descriptionKey: "whatsNew.whatsNew_v1_5_0_f1_desc"
             },
             {
-                titleKey: "whatsNew.whatsNew_v1_5_0_f2_title",
-                icon: "fa-solid fa-arrow-right-to-city",
-                color: "text-teal-600",
-                bgColor: "bg-teal-100 dark:bg-teal-900/30",
-                descriptionKey: "whatsNew.whatsNew_v1_5_0_f2_desc"
-            },
-            {
                 titleKey: "whatsNew.whatsNew_v1_5_0_f3_title",
                 icon: "fa-solid fa-user-pen",
                 color: "text-purple-600",
