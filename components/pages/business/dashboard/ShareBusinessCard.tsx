@@ -141,7 +141,7 @@ const ShareBusinessCard: React.FC<{ businessName: string; businessSlug: string |
                     <button
                         type="button"
                         onClick={() => setShowQr(v => !v)}
-                        title={showQr ? 'Ocultar QR' : 'Mostrar QR'}
+                        title={showQr ? t('businessDashboard.qrHide') : t('businessDashboard.qrShow')}
                         aria-pressed={showQr ? 'true' : 'false'}
                         className={`flex-shrink-0 w-11 sm:w-12 rounded-lg border flex items-center justify-center transition-all ${
                             showQr
@@ -185,13 +185,13 @@ const ShareBusinessCard: React.FC<{ businessName: string; businessSlug: string |
                         <div className="flex-1 min-w-0 text-center sm:text-left">
                             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-green/10 text-brand-green text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-2">
                                 <i className="fa-solid fa-qrcode text-[10px]"></i>
-                                Listo para imprimir
+                                {t('businessDashboard.qrReadyToPrint')}
                             </div>
                             <p className="text-base sm:text-lg font-bold text-gray-900 dark:text-gray-100 leading-tight">
-                                Tus reseñas, a un escaneo de distancia
+                                {t('businessDashboard.qrShareTitle')}
                             </p>
                             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-1.5 leading-relaxed">
-                                Coloca este QR en tu mostrador, recibo o tarjeta. Tus clientes lo escanean y van directo a tu perfil para dejarte una reseña.
+                                {t('businessDashboard.qrShareDesc')}
                             </p>
                             <a
                                 href={qrSrc}
@@ -199,7 +199,7 @@ const ShareBusinessCard: React.FC<{ businessName: string; businessSlug: string |
                                 className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-green text-white text-xs sm:text-sm font-semibold shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
                             >
                                 <i className="fa-solid fa-download text-[11px]"></i>
-                                Descargar QR
+                                {t('businessDashboard.qrDownload')}
                             </a>
                         </div>
                     </div>

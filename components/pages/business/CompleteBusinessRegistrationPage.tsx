@@ -609,7 +609,7 @@ const CompleteBusinessRegistrationPage: React.FC = () => {
                                                     </span>
                                                     <input
                                                         id="businessWebsite"
-                                                        type="text" inputMode="url" autoComplete="url" pattern="\s*(https?://)?[^\s@\/]+\.[^\s@]+\s*" title="https://www.minegocio.com"
+                                                        type="text" inputMode="url" autoComplete="url" pattern="\s*(https?://)?[^\s@\/]+\.[^\s@]+\s*" title={t('editBusiness.websitePlaceholder')}
                                                         value={businessWebsite}
                                                         onChange={(e) => setBusinessWebsite(e.target.value)}
                                                         placeholder={t('editBusiness.websitePlaceholder')}

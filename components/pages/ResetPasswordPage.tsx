@@ -58,7 +58,7 @@ const ResetPasswordPage: React.FC = () => {
     };
     
     if (authLoading) {
-        return <div className="text-center p-5 sm:p-8 text-sm sm:text-base">Cargando...</div>;
+        return <div className="text-center p-5 sm:p-8 text-sm sm:text-base">{t('common.loading')}</div>;
     }
 
     // Sin sesion de recuperacion (enlace caducado, ya usado o pagina abierta a
@@ -97,7 +97,7 @@ const ResetPasswordPage: React.FC = () => {
         <>
             <Meta
                 title={t('resetPasswordPage.title') + " - Opynio"}
-                description="Crea una nueva contraseña segura para tu cuenta de Opynio y recupera el acceso para seguir compartiendo y leyendo reseñas."
+                description={t('meta.resetPasswordDesc')}
             />
             <div className="max-w-md mx-auto bg-white dark:bg-zinc-800 p-5 sm:p-6 md:p-8 rounded-xl shadow-lg mt-6 sm:mt-8 md:mt-10">
                 <h1 className="text-2xl sm:text-3xl font-bold mb-2 text-center text-brand-dark dark:text-gray-100">{t('resetPasswordPage.title')}</h1>

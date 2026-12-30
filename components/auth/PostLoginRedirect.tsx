@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as ReactRouterDOM from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import Spinner from '../Spinner';
-import { useI18n, pathTranslations, getLanguageForCountryCode } from '../../contexts/i18nContext';
+import { useI18n, useTranslation, pathTranslations, getLanguageForCountryCode } from '../../contexts/i18nContext';
 import { useCountry } from '../../contexts/CountryContext';
 import { takePostLoginReturnTo, forgetPostLoginReturnTo } from '../../utils/postLoginReturnTo';
 import { trackCompleteRegistration } from '../../utils/metaPixel';
@@ -27,6 +27,7 @@ function detectBusinessSignUpIntent(searchParams: URLSearchParams, userMetadata:
 const PostLoginRedirect: React.FC = () => {
     const { profile, loading, user } = useAuth();
     const { language } = useI18n();
+    const t = useTranslation();
     const { country } = useCountry();
     const navigate = ReactRouterDOM.useNavigate();
     const location = ReactRouterDOM.useLocation();
@@ -175,11 +176,11 @@ const PostLoginRedirect: React.FC = () => {
         <div className="flex flex-col justify-center items-center h-64">
             <div className="flex items-center">
                 <Spinner />
-                <p className="ml-4 text-gray-600 dark:text-gray-400">Redirigiendo a tu panel...</p>
+                <p className="ml-4 text-gray-600 dark:text-gray-400">{t('loginPage.redirecting')}</p>
             </div>
             {waitTime >= 3 && !profile && (
                 <p className="mt-4 text-sm text-gray-500 dark:text-gray-500">
-                    Cargando perfil... {waitTime}s
+                    {t('common.loading')} {waitTime}s
                 </p>
             )}
         </div>

@@ -214,7 +214,7 @@ const PlanActivatedModal: React.FC = () => {
                     {/* Plan badge */}
                     <div className={`inline-flex items-center gap-2 mt-5 px-4 py-1.5 rounded-full bg-gradient-to-r ${data.color} text-white text-xs font-bold uppercase tracking-wider shadow-lg`}>
                         <i className="fa-solid fa-check-circle"></i>
-                        <span>Plan {plan === 'v2' ? 'v.2' : plan} activo</span>
+                        <span>{t('paymentSuccessPage.activePlanLabel')}: {plan === 'v2' ? 'v.2' : plan}</span>
                     </div>
 
                     {/* Prueba gratuita (solo con NEW_PRICING_ENABLED y suscripcion en trialing) */}
@@ -231,7 +231,7 @@ const PlanActivatedModal: React.FC = () => {
                     {/* Features list */}
                     <div className="mt-7 text-left">
                         <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-3 text-center">
-                            Lo que ya puedes hacer
+                            {t('paymentSuccessPage.availableNow')}
                         </p>
                         <ul className="space-y-2.5">
                             {data.features.map((feat, i) => (
@@ -255,7 +255,7 @@ const PlanActivatedModal: React.FC = () => {
                         onClick={handleClose}
                         className={`mt-8 w-full bg-gradient-to-r ${data.color} text-white font-bold py-3.5 rounded-xl text-base sm:text-lg shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center gap-2`}
                     >
-                        <span>Empezar ahora</span>
+                        <span>{t('pricingPage.startNow')}</span>
                         <i className="fa-solid fa-arrow-right text-sm"></i>
                     </button>
                 </div>

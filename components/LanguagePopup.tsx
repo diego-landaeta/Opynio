@@ -33,129 +33,6 @@ let userHasNavigated = false;
 /** true hasta la primera navegacion del usuario (la usa tambien MainLayout). */
 export const isLandingNavigation = (): boolean => !userHasNavigated;
 
-// Translations for the popup based on browser language
-const popupTranslations: Record<string, {
-    welcome: string;
-    selectLanguage: string;
-    changeLanguageHint: string;
-    countryDetected: string;
-    changeToLanguage: string;
-    keepCurrentLanguage: string;
-}> = {
-    es: {
-        welcome: '¡Bienvenido a Opynio!',
-        selectLanguage: 'Selecciona tu idioma preferido',
-        changeLanguageHint: 'Puedes cambiar el idioma en cualquier momento desde el pie de página',
-        countryDetected: 'Has entrado a Opynio {country}',
-        changeToLanguage: 'Cambiar a {language}',
-        keepCurrentLanguage: 'Mantener idioma actual',
-    },
-    en: {
-        welcome: 'Welcome to Opynio!',
-        selectLanguage: 'Select your preferred language',
-        changeLanguageHint: 'You can change the language anytime from the footer',
-        countryDetected: 'You have entered Opynio {country}',
-        changeToLanguage: 'Switch to {language}',
-        keepCurrentLanguage: 'Keep current language',
-    },
-    pt: {
-        welcome: 'Bem-vindo ao Opynio!',
-        selectLanguage: 'Selecione seu idioma preferido',
-        changeLanguageHint: 'Você pode alterar o idioma a qualquer momento no rodapé',
-        countryDetected: 'Você entrou no Opynio {country}',
-        changeToLanguage: 'Mudar para {language}',
-        keepCurrentLanguage: 'Manter idioma atual',
-    },
-    fr: {
-        welcome: 'Bienvenue sur Opynio!',
-        selectLanguage: 'Sélectionnez votre langue préférée',
-        changeLanguageHint: 'Vous pouvez changer la langue à tout moment depuis le pied de page',
-        countryDetected: 'Vous êtes entré dans Opynio {country}',
-        changeToLanguage: 'Passer à {language}',
-        keepCurrentLanguage: 'Garder la langue actuelle',
-    },
-    de: {
-        welcome: 'Willkommen bei Opynio!',
-        selectLanguage: 'Wählen Sie Ihre bevorzugte Sprache',
-        changeLanguageHint: 'Sie können die Sprache jederzeit in der Fußzeile ändern',
-        countryDetected: 'Sie haben Opynio {country} betreten',
-        changeToLanguage: 'Zu {language} wechseln',
-        keepCurrentLanguage: 'Aktuelle Sprache beibehalten',
-    },
-    it: {
-        welcome: 'Benvenuto su Opynio!',
-        selectLanguage: 'Seleziona la tua lingua preferita',
-        changeLanguageHint: 'Puoi cambiare la lingua in qualsiasi momento dal piè di pagina',
-        countryDetected: 'Sei entrato in Opynio {country}',
-        changeToLanguage: 'Passa a {language}',
-        keepCurrentLanguage: 'Mantieni lingua attuale',
-    },
-    ca: {
-        welcome: 'Benvingut a Opynio!',
-        selectLanguage: 'Selecciona el teu idioma preferit',
-        changeLanguageHint: 'Pots canviar l\'idioma en qualsevol moment des del peu de pàgina',
-        countryDetected: 'Has entrat a Opynio {country}',
-        changeToLanguage: 'Canviar a {language}',
-        keepCurrentLanguage: 'Mantenir idioma actual',
-    },
-    zh: {
-        welcome: '欢迎来到 Opynio!',
-        selectLanguage: '选择您的首选语言',
-        changeLanguageHint: '您可以随时从页脚更改语言',
-        countryDetected: '您已进入 Opynio {country}',
-        changeToLanguage: '切换到{language}',
-        keepCurrentLanguage: '保持当前语言',
-    },
-    sv: {
-        welcome: 'Välkommen till Opynio!',
-        selectLanguage: 'Välj ditt föredragna språk',
-        changeLanguageHint: 'Du kan när som helst ändra språk i sidfoten',
-        countryDetected: 'Du har gått in på Opynio {country}',
-        changeToLanguage: 'Byt till {language}',
-        keepCurrentLanguage: 'Behåll nuvarande språk',
-    },
-    pl: {
-        welcome: 'Witamy w Opynio!',
-        selectLanguage: 'Wybierz preferowany język',
-        changeLanguageHint: 'Możesz zmienić język w dowolnym momencie w stopce',
-        countryDetected: 'Wszedłeś do Opynio {country}',
-        changeToLanguage: 'Przełącz na {language}',
-        keepCurrentLanguage: 'Zachowaj obecny język',
-    },
-    ja: {
-        welcome: 'Opynioへようこそ!',
-        selectLanguage: 'お好みの言語を選択してください',
-        changeLanguageHint: 'フッターからいつでも言語を変更できます',
-        countryDetected: 'Opynio {country}に入りました',
-        changeToLanguage: '{language}に切り替え',
-        keepCurrentLanguage: '現在の言語を維持',
-    },
-    sg: {
-        welcome: 'Welcome to Opynio!',
-        selectLanguage: 'Select your preferred language',
-        changeLanguageHint: 'You can change the language anytime from the footer',
-        countryDetected: 'You have entered Opynio {country}',
-        changeToLanguage: 'Switch to {language}',
-        keepCurrentLanguage: 'Keep current language',
-    },
-    ie: {
-        welcome: 'Welcome to Opynio!',
-        selectLanguage: 'Select your preferred language',
-        changeLanguageHint: 'You can change the language anytime from the footer',
-        countryDetected: 'You have entered Opynio {country}',
-        changeToLanguage: 'Switch to {language}',
-        keepCurrentLanguage: 'Keep current language',
-    },
-    at: {
-        welcome: 'Servus bei Opynio!',
-        selectLanguage: 'Wählen Sie Ihre bevorzugte Sprache',
-        changeLanguageHint: 'Sie können die Sprache jederzeit in der Fußzeile ändern',
-        countryDetected: 'Sie sind auf Opynio {country}',
-        changeToLanguage: 'Zu {language} wechseln',
-        keepCurrentLanguage: 'Aktuelle Sprache beibehalten',
-    },
-};
-
 // Language names in different languages
 const languageNames: Record<string, Record<string, string>> = {
     es: { es: 'Español', en: 'Inglés (US)', gb: 'Inglés (UK)', au: 'Inglés (AU)', sg: 'Inglés (SG)', ie: 'Inglés (IE)', br: 'Portugués (BR)', pt: 'Portugués (PT)', fr: 'Francés', de: 'Alemán', at: 'Alemán (AT)', it: 'Italiano', ca: 'Catalán', cn: 'Chino', sv: 'Sueco', pl: 'Polaco', ja: 'Japonés', vi: 'Vietnamita' },
@@ -180,28 +57,6 @@ const languageNames: Record<string, Record<string, string>> = {
     sg: { es: 'Spanish', en: 'English (US)', gb: 'English (UK)', au: 'English (AU)', sg: 'English (SG)', ie: 'English (IE)', br: 'Portuguese (BR)', pt: 'Portuguese (PT)', fr: 'French', de: 'German', it: 'Italian', ca: 'Catalan', cn: 'Chinese', sv: 'Swedish', pl: 'Polish', ja: 'Japanese' },
     ie: { es: 'Spanish', en: 'English (US)', gb: 'English (UK)', au: 'English (AU)', sg: 'English (SG)', ie: 'English (IE)', br: 'Portuguese (BR)', pt: 'Portuguese (PT)', fr: 'French', de: 'German', it: 'Italian', ca: 'Catalan', cn: 'Chinese', sv: 'Swedish', pl: 'Polish', ja: 'Japanese' },
     at: { es: 'Spanisch', en: 'Englisch (US)', gb: 'Englisch (UK)', au: 'Englisch (AU)', sg: 'Englisch (SG)', ie: 'Englisch (IE)', br: 'Portugiesisch (BR)', pt: 'Portugiesisch (PT)', fr: 'Französisch', de: 'Deutsch', at: 'Deutsch (AT)', it: 'Italienisch', ca: 'Katalanisch', cn: 'Chinesisch', sv: 'Schwedisch', pl: 'Polnisch', ja: 'Japanisch' },
-};
-
-// Country names in different languages
-const countryNames: Record<string, Record<string, string>> = {
-    es: { ES: 'España', MX: 'México', AR: 'Argentina', CO: 'Colombia', CL: 'Chile', PE: 'Perú', VE: 'Venezuela', EC: 'Ecuador', GT: 'Guatemala', CR: 'Costa Rica', PA: 'Panamá', UY: 'Uruguay', US: 'Estados Unidos', GB: 'Reino Unido', BR: 'Brasil', PT: 'Portugal', FR: 'Francia', DE: 'Alemania', IT: 'Italia', AD: 'Andorra', SE: 'Suecia', PL: 'Polonia', JP: 'Japón', VN: 'Vietnam', SG: 'Singapur', IE: 'Irlanda', AT: 'Austria' },
-    en: { ES: 'Spain', MX: 'Mexico', AR: 'Argentina', CO: 'Colombia', CL: 'Chile', PE: 'Peru', VE: 'Venezuela', EC: 'Ecuador', GT: 'Guatemala', CR: 'Costa Rica', PA: 'Panama', UY: 'Uruguay', US: 'United States', GB: 'United Kingdom', BR: 'Brazil', PT: 'Portugal', FR: 'France', DE: 'Germany', IT: 'Italy', AD: 'Andorra', SE: 'Sweden', PL: 'Poland', JP: 'Japan', VN: 'Vietnam', SG: 'Singapore', IE: 'Ireland', AT: 'Austria' },
-    vi: { ES: 'Tây Ban Nha', MX: 'Mexico', AR: 'Argentina', CO: 'Colombia', CL: 'Chile', PE: 'Peru', VE: 'Venezuela', EC: 'Ecuador', GT: 'Guatemala', CR: 'Costa Rica', PA: 'Panama', UY: 'Uruguay', US: 'Hoa Kỳ', GB: 'Vương quốc Anh', BR: 'Brazil', PT: 'Bồ Đào Nha', FR: 'Pháp', DE: 'Đức', IT: 'Ý', AD: 'Andorra', SE: 'Thụy Điển', PL: 'Ba Lan', JP: 'Nhật Bản', VN: 'Việt Nam', BD: 'Bangladesh', SG: 'Singapore', IE: 'Ireland', AT: 'Áo' },
-    bn: { ES: 'স্পেন', MX: 'মেক্সিকো', AR: 'আর্জেন্টিনা', CO: 'কলম্বিয়া', CL: 'চিলি', PE: 'পেরু', VE: 'ভেনেজুয়েলা', EC: 'ইকুয়েডর', GT: 'গুয়াতেমালা', CR: 'কোস্টা রিকা', PA: 'পানামা', UY: 'উরুগুয়ে', US: 'মার্কিন যুক্তরাষ্ট্র', GB: 'যুক্তরাজ্য', BR: 'ব্রাজিল', PT: 'পর্তুগাল', FR: 'ফ্রান্স', DE: 'জার্মানি', IT: 'ইতালি', AD: 'অ্যান্ডোরা', SE: 'সুইডেন', PL: 'পোল্যান্ড', JP: 'জাপান', VN: 'ভিয়েতনাম', BD: 'বাংলাদেশ', IN: 'ভারত', SG: 'সিঙ্গাপুর', IE: 'আয়ারল্যান্ড', AT: 'অস্ট্রিয়া' },
-    hi: { ES: 'स्पेन', MX: 'मेक्सिको', AR: 'अर्जेंटीना', CO: 'कोलंबिया', CL: 'चिली', PE: 'पेरू', VE: 'वेनेज़ुएला', EC: 'इक्वाडोर', GT: 'ग्वाटेमाला', CR: 'कोस्टा रिका', PA: 'पनामा', UY: 'उरुग्वे', US: 'संयुक्त राज्य अमेरिका', GB: 'यूनाइटेड किंगडम', BR: 'ब्राज़ील', PT: 'पुर्तगाल', FR: 'फ़्रांस', DE: 'जर्मनी', IT: 'इटली', AD: 'अंडोरा', SE: 'स्वीडन', PL: 'पोलैंड', JP: 'जापान', VN: 'वियतनाम', BD: 'बांग्लादेश', IN: 'भारत', PH: 'फ़िलिपीन्स', SG: 'सिंगापुर', IE: 'आयरलैंड', AT: 'ऑस्ट्रिया' },
-    tl: { ES: 'Espanya', MX: 'Mexico', AR: 'Argentina', CO: 'Colombia', CL: 'Chile', PE: 'Peru', VE: 'Venezuela', EC: 'Ecuador', GT: 'Guatemala', CR: 'Costa Rica', PA: 'Panama', UY: 'Uruguay', US: 'Estados Unidos', GB: 'Nagkakaisang Kaharian', BR: 'Brazil', PT: 'Portugal', FR: 'Pransya', DE: 'Alemanya', IT: 'Italya', AD: 'Andorra', SE: 'Suwesya', PL: 'Poland', JP: 'Japan', VN: 'Vietnam', BD: 'Bangladesh', IN: 'India', PH: 'Pilipinas', SG: 'Singapore', IE: 'Ireland', AT: 'Austria' },
-    pt: { ES: 'Espanha', MX: 'México', AR: 'Argentina', CO: 'Colômbia', CL: 'Chile', PE: 'Peru', VE: 'Venezuela', EC: 'Equador', GT: 'Guatemala', CR: 'Costa Rica', PA: 'Panamá', UY: 'Uruguai', US: 'Estados Unidos', GB: 'Reino Unido', BR: 'Brasil', PT: 'Portugal', FR: 'França', DE: 'Alemanha', IT: 'Itália', AD: 'Andorra', SE: 'Suécia', PL: 'Polônia', JP: 'Japão', SG: 'Singapura', IE: 'Irlanda', AT: 'Áustria' },
-    br: { ES: 'Espanha', MX: 'México', AR: 'Argentina', CO: 'Colômbia', CL: 'Chile', PE: 'Peru', VE: 'Venezuela', EC: 'Equador', GT: 'Guatemala', CR: 'Costa Rica', PA: 'Panamá', UY: 'Uruguai', US: 'Estados Unidos', GB: 'Reino Unido', BR: 'Brasil', PT: 'Portugal', FR: 'França', DE: 'Alemanha', IT: 'Itália', AD: 'Andorra', SE: 'Suécia', PL: 'Polônia', JP: 'Japão', SG: 'Singapura', IE: 'Irlanda', AT: 'Áustria' },
-    fr: { ES: 'Espagne', MX: 'Mexique', AR: 'Argentine', CO: 'Colombie', CL: 'Chili', PE: 'Pérou', VE: 'Venezuela', EC: 'Équateur', GT: 'Guatemala', CR: 'Costa Rica', PA: 'Panama', UY: 'Uruguay', US: 'États-Unis', GB: 'Royaume-Uni', BR: 'Brésil', PT: 'Portugal', FR: 'France', DE: 'Allemagne', IT: 'Italie', AD: 'Andorre', SE: 'Suède', PL: 'Pologne', JP: 'Japon', SG: 'Singapour', IE: 'Irlande', AT: 'Autriche' },
-    de: { ES: 'Spanien', MX: 'Mexiko', AR: 'Argentinien', CO: 'Kolumbien', CL: 'Chile', PE: 'Peru', VE: 'Venezuela', EC: 'Ecuador', GT: 'Guatemala', CR: 'Costa Rica', PA: 'Panama', UY: 'Uruguay', US: 'Vereinigte Staaten', GB: 'Vereinigtes Königreich', BR: 'Brasilien', PT: 'Portugal', FR: 'Frankreich', DE: 'Deutschland', IT: 'Italien', AD: 'Andorra', SE: 'Schweden', PL: 'Polen', JP: 'Japan', SG: 'Singapur', IE: 'Irland', AT: 'Österreich' },
-    it: { ES: 'Spagna', MX: 'Messico', AR: 'Argentina', CO: 'Colombia', CL: 'Cile', PE: 'Perù', VE: 'Venezuela', EC: 'Ecuador', GT: 'Guatemala', CR: 'Costa Rica', PA: 'Panama', UY: 'Uruguay', US: 'Stati Uniti', GB: 'Regno Unito', BR: 'Brasile', PT: 'Portogallo', FR: 'Francia', DE: 'Germania', IT: 'Italia', AD: 'Andorra', SE: 'Svezia', PL: 'Polonia', JP: 'Giappone', SG: 'Singapore', IE: 'Irlanda', AT: 'Austria' },
-    ca: { ES: 'Espanya', MX: 'Mèxic', AR: 'Argentina', CO: 'Colòmbia', CL: 'Xile', PE: 'Perú', VE: 'Veneçuela', EC: 'Equador', GT: 'Guatemala', CR: 'Costa Rica', PA: 'Panamà', UY: 'Uruguai', US: 'Estats Units', GB: 'Regne Unit', BR: 'Brasil', PT: 'Portugal', FR: 'França', DE: 'Alemanya', IT: 'Itàlia', AD: 'Andorra', SE: 'Suècia', PL: 'Polònia', JP: 'Japó', SG: 'Singapur', IE: 'Irlanda', AT: 'Àustria' },
-    sv: { ES: 'Spanien', MX: 'Mexiko', AR: 'Argentina', CO: 'Colombia', CL: 'Chile', PE: 'Peru', VE: 'Venezuela', EC: 'Ecuador', GT: 'Guatemala', CR: 'Costa Rica', PA: 'Panama', UY: 'Uruguay', US: 'USA', GB: 'Storbritannien', BR: 'Brasilien', PT: 'Portugal', FR: 'Frankrike', DE: 'Tyskland', IT: 'Italien', AD: 'Andorra', SE: 'Sverige', PL: 'Polen', JP: 'Japan', SG: 'Singapore', IE: 'Irland', AT: 'Österrike' },
-    pl: { ES: 'Hiszpania', MX: 'Meksyk', AR: 'Argentyna', CO: 'Kolumbia', CL: 'Chile', PE: 'Peru', VE: 'Wenezuela', EC: 'Ekwador', GT: 'Gwatemala', CR: 'Kostaryka', PA: 'Panama', UY: 'Urugwaj', US: 'Stany Zjednoczone', GB: 'Wielka Brytania', BR: 'Brazylia', PT: 'Portugalia', FR: 'Francja', DE: 'Niemcy', IT: 'Włochy', AD: 'Andora', SE: 'Szwecja', PL: 'Polska', JP: 'Japonia', SG: 'Singapur', IE: 'Irlandia', AT: 'Austria' },
-    ja: { ES: 'スペイン', MX: 'メキシコ', AR: 'アルゼンチン', CO: 'コロンビア', CL: 'チリ', PE: 'ペルー', VE: 'ベネズエラ', EC: 'エクアドル', GT: 'グアテマラ', CR: 'コスタリカ', PA: 'パナマ', UY: 'ウルグアイ', US: 'アメリカ合衆国', GB: 'イギリス', BR: 'ブラジル', PT: 'ポルトガル', FR: 'フランス', DE: 'ドイツ', IT: 'イタリア', AD: 'アンドラ', SE: 'スウェーデン', PL: 'ポーランド', JP: '日本', SG: 'シンガポール', IE: 'アイルランド', AT: 'オーストリア' },
-    sg: { ES: 'Spain', MX: 'Mexico', AR: 'Argentina', CO: 'Colombia', CL: 'Chile', PE: 'Peru', VE: 'Venezuela', EC: 'Ecuador', GT: 'Guatemala', CR: 'Costa Rica', PA: 'Panama', UY: 'Uruguay', US: 'United States', GB: 'United Kingdom', BR: 'Brazil', PT: 'Portugal', FR: 'France', DE: 'Germany', IT: 'Italy', AD: 'Andorra', SE: 'Sweden', PL: 'Poland', JP: 'Japan', SG: 'Singapore', IE: 'Ireland', AT: 'Austria' },
-    ie: { ES: 'Spain', MX: 'Mexico', AR: 'Argentina', CO: 'Colombia', CL: 'Chile', PE: 'Peru', VE: 'Venezuela', EC: 'Ecuador', GT: 'Guatemala', CR: 'Costa Rica', PA: 'Panama', UY: 'Uruguay', US: 'United States', GB: 'United Kingdom', BR: 'Brazil', PT: 'Portugal', FR: 'France', DE: 'Germany', IT: 'Italy', AD: 'Andorra', SE: 'Sweden', PL: 'Poland', JP: 'Japan', SG: 'Singapore', IE: 'Ireland', AT: 'Austria' },
-    at: { ES: 'Spanien', MX: 'Mexiko', AR: 'Argentinien', CO: 'Kolumbien', CL: 'Chile', PE: 'Peru', VE: 'Venezuela', EC: 'Ecuador', GT: 'Guatemala', CR: 'Costa Rica', PA: 'Panama', UY: 'Uruguay', US: 'Vereinigte Staaten', GB: 'Vereinigtes Königreich', BR: 'Brasilien', PT: 'Portugal', FR: 'Frankreich', DE: 'Deutschland', IT: 'Italien', AD: 'Andorra', SE: 'Schweden', PL: 'Polen', JP: 'Japan', SG: 'Singapur', IE: 'Irland', AT: 'Österreich' },
 };
 
 type PopupMode = 'first_visit' | 'country_change' | null;
@@ -272,16 +127,6 @@ const LanguagePopup: React.FC = () => {
         }
         return null;
     }, [location.pathname]);
-
-    // Detect browser language for popup text
-    const browserLang = useMemo(() => {
-        const lang = navigator.language.toLowerCase().split('-')[0];
-        return lang;
-    }, []);
-
-    const currentLangTexts = useMemo(() => {
-        return popupTranslations[language] || popupTranslations[browserLang] || popupTranslations.es;
-    }, [language, browserLang]);
 
     // Declarado antes que el efecto del pais: en el mismo commit tiene que
     // quedar marcado que el usuario ya ha navegado.
@@ -411,10 +256,11 @@ const LanguagePopup: React.FC = () => {
 
     // Get country info
     const countryInfo = detectedCountryCode ? COUNTRIES.find(c => c.code === detectedCountryCode) : null;
-    const suggestedLanguageName = suggestedLanguage ? (languageNames[language]?.[suggestedLanguage] || suggestedLanguage) : '';
     const suggestedLangInfo = suggestedLanguage ? LANGUAGES.find(l => l.code === suggestedLanguage) : null;
+    // Sin nombre traducido, el del propio idioma («한국어»), no su codigo («ko»).
+    const suggestedLanguageName = suggestedLanguage ? (languageNames[language]?.[suggestedLanguage] || suggestedLangInfo?.name || suggestedLanguage) : '';
     // Get translated country name based on current language
-    const translatedCountryName = detectedCountryCode ? (countryNames[language]?.[detectedCountryCode] || countryInfo?.name || detectedCountryCode) : '';
+    const translatedCountryName = detectedCountryCode ? countryName(detectedCountryCode, countryInfo?.name) : '';
 
     // Country change popup
     if (popupMode === 'country_change' && countryInfo && suggestedLanguage) {
@@ -437,7 +283,7 @@ const LanguagePopup: React.FC = () => {
                             />
                         </div>
                         <h2 className="text-xl sm:text-2xl font-bold text-white mb-1">
-                            {currentLangTexts.countryDetected.replace('{country}', translatedCountryName)}
+                            {t('common.countryEntered', { country: translatedCountryName })}
                         </h2>
                     </div>
 
@@ -455,7 +301,7 @@ const LanguagePopup: React.FC = () => {
                                     className="w-8 h-8 rounded-full object-cover shadow-sm ring-2 ring-white/30"
                                 />
                             )}
-                            <span>{currentLangTexts.changeToLanguage.replace('{language}', suggestedLanguageName)}</span>
+                            <span>{t('common.switchToLanguage', { language: suggestedLanguageName })}</span>
                         </button>
 
                         {/* Keep current language button */}
@@ -463,7 +309,7 @@ const LanguagePopup: React.FC = () => {
                             onClick={handleKeepLanguage}
                             className="w-full flex items-center justify-center gap-2 p-4 rounded-xl border-2 border-gray-200 dark:border-zinc-600 text-gray-700 dark:text-gray-200 font-medium hover:border-gray-300 dark:hover:border-zinc-500 hover:bg-gray-50 dark:hover:bg-zinc-700/50 transition-all"
                         >
-                            <span>{currentLangTexts.keepCurrentLanguage}</span>
+                            <span>{t('common.keepLanguage')}</span>
                         </button>
                     </div>
 
@@ -471,7 +317,7 @@ const LanguagePopup: React.FC = () => {
                     <div className="bg-gray-50 dark:bg-zinc-900 px-4 sm:px-6 py-3 sm:py-4 border-t dark:border-zinc-700">
                         <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 text-center">
                             <i className="fa-solid fa-info-circle mr-1.5"></i>
-                            {currentLangTexts.changeLanguageHint}
+                            {t('common.welcomeHint')}
                         </p>
                     </div>
                 </div>

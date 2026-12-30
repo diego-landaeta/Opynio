@@ -413,7 +413,7 @@ const Header: React.FC = () => {
         setSubscriptionError(null);
         try {
             const permission = await Notification.requestPermission();
-            if (permission !== 'granted') { setSubscriptionError('Permiso de notificación denegado.'); setShowNotifPrompt(false); return; }
+            if (permission !== 'granted') { setSubscriptionError(t('editProfile.notificationPermissionDenied')); setShowNotifPrompt(false); return; }
             const registration = await navigator.serviceWorker.ready;
             const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) as BufferSource });
             await savePushSubscription(user.id, subscription.toJSON() as unknown as Json);
@@ -421,7 +421,7 @@ const Header: React.FC = () => {
             setShowNotifPrompt(false);
         } catch (error) {
             console.error('Failed to subscribe to push notifications', error);
-            setSubscriptionError('No se pudieron activar las notificaciones.');
+            setSubscriptionError(t('editProfile.notificationError'));
         }
     };
 
