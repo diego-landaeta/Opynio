@@ -880,7 +880,7 @@ const WriteReviewPage: React.FC = () => {
         setGeneratedDraft(null);
 
         try {
-            const businessName = businessSearchTerm || 'un negocio';
+            const businessName = businessSearchTerm || t('common.business');
             const draft = await generateReviewDraft(keyPoints, businessName, rating);
             setGeneratedDraft(draft);
             setReviewType('text');

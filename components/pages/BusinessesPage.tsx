@@ -567,7 +567,7 @@ const BusinessesPage: React.FC = () => {
                                         onClick={() => setRatingFilter(null)}
                                         className="mt-2 text-xs text-red-500 hover:text-red-600 hover:underline font-semibold flex items-center gap-1"
                                     >
-                                        <i className="fa-solid fa-rotate-left text-[10px]"></i> Restablecer
+                                        <i className="fa-solid fa-rotate-left text-[10px]"></i> {t('explorePage.resetRating')}
                                     </button>
                                 )}
                             </div>

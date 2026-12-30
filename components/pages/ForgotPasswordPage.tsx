@@ -46,7 +46,7 @@ const ForgotPasswordPage: React.FC = () => {
         <>
             <Meta
                 title={t('forgotPasswordPage.title') + " - Opynio"}
-                description="¿Olvidaste tu contraseña de Opynio? Introduce tu correo electrónico y te enviaremos un enlace para restablecerla de forma segura."
+                description={t('meta.forgotPasswordDesc')}
                 noindexFollow
             />
             <div className="max-w-md mx-auto bg-white dark:bg-zinc-800 p-5 sm:p-6 md:p-8 rounded-xl shadow-lg mt-6 sm:mt-8 md:mt-10">

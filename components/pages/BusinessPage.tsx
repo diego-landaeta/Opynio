@@ -643,23 +643,23 @@ const BusinessPage: React.FC = () => {
     const currentYear = new Date().getFullYear();
 
     const metaTitle = useMemo(() => {
-        if (!business) return 'Opynio - Reseñas Auténticas de Confianza';
+        if (!business) return t('homepage.metaTitle');
         const nameToDisplay = business.name;
         if (totalReviews > 0) {
             return tMeta('meta.businessTitle', { businessName: nameToDisplay, rating: averageRating.toFixed(1), reviewCount: totalReviews, category: translatedCategory, year: currentYear });
         }
         return tMeta('meta.businessTitleNoReviews', { businessName: nameToDisplay, category: translatedCategory, year: currentYear });
-    }, [business, tMeta, totalReviews, averageRating, translatedCategory, currentYear]);
+    }, [business, t, tMeta, totalReviews, averageRating, translatedCategory, currentYear]);
 
     const metaDescription = useMemo(() => {
-        if (!business) return "Opynio: opiniones reales que te ayudan a elegir con confianza.";
+        if (!business) return `Opynio: ${t('homepage.heroSubtitle')}`;
         if (business.meta_description_override && business.meta_description_override.trim() !== '') return business.meta_description_override;
         const nameToDisplay = business.name;
         if (totalReviews > 0) {
             return tMeta('meta.businessDesc', { reviewCount: totalReviews, businessName: nameToDisplay, rating: averageRating.toFixed(1) });
         }
         return tMeta('meta.businessDescNoReviews', { businessName: nameToDisplay, category: translatedCategory });
-    }, [business, tMeta, totalReviews, averageRating, translatedCategory]);
+    }, [business, t, tMeta, totalReviews, averageRating, translatedCategory]);
 
     const schemaData = useMemo(() => {
         if (!business) return null;
@@ -757,7 +757,7 @@ const BusinessPage: React.FC = () => {
             "@context": "https://schema.org",
             "@type": "Product",
             "name": business.name,
-            "description": business.description || `Reseñas y opiniones verificadas de ${business.name}. Lee experiencias reales de clientes en Opynio.`,
+            "description": business.description || tMeta('meta.businessReviewsDesc', { businessName: business.name }),
             "url": cleanUrl,
             "brand": {
                 "@type": "Brand",
@@ -810,7 +810,7 @@ const BusinessPage: React.FC = () => {
         }
 
         return productData;
-    }, [business, reviews, totalReviews, averageRating, logoToDisplay, activeCountryCode]);
+    }, [business, tMeta, reviews, totalReviews, averageRating, logoToDisplay, activeCountryCode]);
 
     // Migas de pan (Inicio > Empresas > Empresa) con URLs que existen: Google puede mostrar la ruta en el resultado.
     const breadcrumbSchemaData = useMemo(() => {

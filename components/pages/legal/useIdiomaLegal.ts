@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router-dom';
-import { useI18n, getLanguageForCountryCode, pathTranslations, Language } from '../../../contexts/i18nContext';
-import { COUNTRIES } from '../../../constants';
+import { useI18n, getLanguageForUrlPrefix, Language } from '../../../contexts/i18nContext';
+import { isServedUrlPrefix } from '../../../constants';
 
 // Idioma del texto legal. Con prefijo de pais (/de/impressum, /us/legal-notice)
 // manda el idioma de ese pais: cada URL es la version idiomatica que declara el
@@ -12,11 +12,9 @@ export function useIdiomaLegal(): Language {
     const { pathname } = useLocation();
     const prefijo = (pathname.split('/')[1] || '').toLowerCase();
     if (!prefijo) return language;
-    if (COUNTRIES.some(c => c.code.toLowerCase() === prefijo)) return getLanguageForCountryCode(prefijo);
-    // Prefijos alias que son codigo de idioma (/cn, /ja, /en…): /cn no es un
-    // pais del selector, pero el hreflang lo usa para el chino.
-    if (prefijo in pathTranslations) return prefijo as Language;
-    return language;
+    // Tambien los alias (/cn, /ja, /en…): /cn no es un pais del selector, pero
+    // el hreflang lo usa para el chino.
+    return isServedUrlPrefix(prefijo) ? getLanguageForUrlPrefix(prefijo) : language;
 }
 
 // Codigo BCP 47 para el atributo lang del contenido.

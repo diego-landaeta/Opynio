@@ -66,7 +66,7 @@ const DashboardBilling: React.FC = () => {
             if (error) throw error;
             window.location.href = data.url;
         } catch (error: any) {
-            showNotification(error.message || 'No se pudo abrir el portal de facturación.', 'error');
+            showNotification(error.message || t('common.portalFailed'), 'error');
             setIsPortalLoading(false);
         }
     };
@@ -136,7 +136,7 @@ const DashboardBilling: React.FC = () => {
                         // Enterprise no factura por Stripe → el portal estaría vacío.
                         className="w-full bg-brand-blue text-white font-bold py-2.5 sm:py-3 px-5 sm:px-6 rounded-lg hover:bg-opacity-90 transition-colors shadow-md disabled:bg-gray-400 disabled:cursor-not-allowed text-sm sm:text-base"
                         disabled={isPortalLoading || plan === 'free' || plan === 'enterprise'}
-                        title={plan === 'enterprise' ? 'Tu plan Enterprise no se gestiona por el portal de pagos. Contacta con tu account manager.' : undefined}
+                        title={plan === 'enterprise' ? t('businessDashboard.enterpriseBillingHint') : undefined}
                     >
                         {isPortalLoading ? t('businessDashboard.opening') : t('businessDashboard.manageSubscription')}
                     </button>
