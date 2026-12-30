@@ -6,6 +6,7 @@
 > - `/opt/prerender-simple`, `/opt/prerender`, el puerto 3001 y el servicio `prerender` de systemd son **antiguos y no atienden a Google**. Lo que sigue en este README, `INSTALACION.md`, `nginx/` y `scripts/` describe esa instalación vieja: no usarlo para desplegar.
 > - La configuración de nginx en uso es `/etc/nginx/sites-available/web.opynio.com`.
 > - La web se sirve desde `/var/www/web.opynio.com/dist`. `dist/blog` y `robots.txt` se editan también en el servidor: no borrar la carpeta al subir una versión.
+> - Al publicar la web: primero los ficheros y después `/cache/clear` desde el propio servidor. No hace falta reiniciar el prerender.
 
 ## Descripción
 
