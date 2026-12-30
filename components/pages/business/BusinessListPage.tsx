@@ -164,7 +164,6 @@ const PLAN_FEATURES: Record<Plan, { key: string; icon: string; comingSoon?: bool
         { key: 'pricingPage.starterFeature4', icon: 'fa-solid fa-robot', comingSoon: !AI_ENABLED },
         { key: 'pricingPage.starterFeature5', icon: 'fa-solid fa-filter' },
         { key: 'pricingPage.starterFeature6', icon: 'fa-solid fa-file-csv', comingSoon: true },
-        { key: 'pricingPage.starterFeature7', icon: 'fa-solid fa-plug-circle-bolt', comingSoon: true },
     ],
     growth: [
         { key: 'pricingPage.growthFeature1', icon: 'fa-solid fa-star' },

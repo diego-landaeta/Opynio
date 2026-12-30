@@ -213,8 +213,6 @@ const AdminPerformancePage: React.FC = () => {
         if (supportOpen && supportOpen > 0) attention.push({ key: 'support', icon: 'fa-headset', label: tk('perfAttSupport'), count: supportOpen, to: '/admin/soporte', tone: 'warn' });
         if (rq && rq.bugsOpen > 0) attention.push({ key: 'bugs', icon: 'fa-bug', label: tk('perfAttBugs'), count: rq.bugsOpen, to: `/${pathTranslations.es.adminBugs}`, tone: 'info' });
         if (stats.subscriptions && stats.subscriptions.pastDue > 0) attention.push({ key: 'pastdue', icon: 'fa-credit-card', label: tk('perfAttPastDue'), detail: tk('perfAttPastDueHint'), count: stats.subscriptions.pastDue, tone: 'danger' });
-        if (stats.scraping && stats.scraping.queueFailed > 0) attention.push({ key: 'scrapfail', icon: 'fa-robot', label: tk('perfAttScrapingFailed'), count: stats.scraping.queueFailed, to: `/${pathTranslations.es.adminScraping}`, tone: 'warn' });
-        if (stats.scraping && stats.scraping.queuePending > 0) attention.push({ key: 'scrappend', icon: 'fa-list-check', label: tk('perfAttScrapingPending'), count: stats.scraping.queuePending, to: `/${pathTranslations.es.adminScraping}`, tone: 'info' });
         if (stats.businesses && (stats.businesses.withoutReviews ?? 0) > 0) attention.push({ key: 'noreviews', icon: 'fa-store-slash', label: tk('perfAttNoReviews'), count: stats.businesses.withoutReviews!, to: `/${pathTranslations.es.adminBulkEdit}`, tone: 'info' });
     }
     const toneRank: Record<Tone, number> = { danger: 0, warn: 1, info: 2 };
@@ -288,7 +286,7 @@ const AdminPerformancePage: React.FC = () => {
         );
     }
 
-    const { users, businesses, reviews, subscriptions, requests, scraping, trends, top } = stats;
+    const { users, businesses, reviews, subscriptions, requests, trends, top } = stats;
     const na = tk('perfUnavailable');
     const platformEmpty = (businesses?.total ?? 0) === 0 && (reviews?.published ?? 0) === 0 && (reviews?.pending ?? 0) === 0;
     const manage = t('adminDashboard.manage');
@@ -532,8 +530,8 @@ const AdminPerformancePage: React.FC = () => {
                     </Card>
                 </div>
 
-                {/* Planes y scraping */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {/* Planes */}
+                <div className="grid grid-cols-1 gap-4">
                     <Card icon="fa-credit-card" accent="bg-purple-500" title={tk('perfPlansTitle')}>
                         {subscriptions ? (
                             (() => {
@@ -553,24 +551,6 @@ const AdminPerformancePage: React.FC = () => {
                                 );
                             })()
                         ) : <Unavailable text={na} />}
-                    </Card>
-
-                    <Card icon="fa-robot" accent="bg-cyan-500" title={tk('perfScrapingTitle')} manageTo={scraping ? `/${pathTranslations.es.adminScraping}` : undefined} manageLabel={manage}>
-                        {scraping ? (
-                            <div>
-                                <Stat label={tk('perfQueuePending')} value={f.n(scraping.queuePending)} />
-                                <Stat label={tk('perfQueueScheduled')} value={f.n(scraping.queueScheduled)} />
-                                <Stat label={tk('perfQueueCompleted')} value={f.n(scraping.queueCompleted)} />
-                                <Stat label={tk('perfQueueFailed')} value={f.n(scraping.queueFailed)} tone={scraping.queueFailed > 0 ? 'bad' : 'normal'} />
-                                <Stat label={tk('perfSessionsRunning')} value={scraping.sessionsRunning === null ? '—' : f.n(scraping.sessionsRunning)} />
-                                <Stat label={tk('perfLastSession')} value={scraping.lastSessionAt ? new Date(scraping.lastSessionAt).toLocaleDateString(locale, { day: 'numeric', month: 'short' }) : '—'} />
-                            </div>
-                        ) : (
-                            <div className="space-y-1">
-                                <Unavailable text={na} />
-                                <p className="text-xs text-gray-500 dark:text-gray-400">{tk('perfScrapingMissing')}</p>
-                            </div>
-                        )}
                     </Card>
                 </div>
 

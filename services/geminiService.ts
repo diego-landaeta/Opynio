@@ -10,9 +10,7 @@ import type { AiInsight } from '../types';
 //
 // Para reactivar la IA (resumen de la ficha, "Generar con IA", sugerencias de
 // respuesta, busqueda IA) hay que llamarla via una Edge Function de Supabase que
-// use GEMINI_API_KEY del servidor (ese secret ya existe en produccion y lo usan
-// process-scraping-queue y approve-and-process-now), y solo entonces cambiar
-// esto. La UI oculta esas funciones mientras AI_ENABLED sea false.
+// use GEMINI_API_KEY del servidor, y solo entonces cambiar esto. La UI oculta esas funciones mientras AI_ENABLED sea false.
 export const AI_ENABLED: boolean = false;
 
 // Tipos del SDK solo para las firmas (import type: no entra en el bundle).

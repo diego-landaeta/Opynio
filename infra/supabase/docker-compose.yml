@@ -225,7 +225,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-    # Los secretos propios (Stripe, Brevo, SerpAPI…) van en funciones.env, que no se sube al repositorio.
+    # Los secretos propios (Stripe, Brevo…) van en funciones.env, que no se sube al repositorio.
     env_file:
       - path: ./funciones.env
         required: false
@@ -238,7 +238,7 @@ services:
       SUPABASE_DB_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/postgres
       VERIFY_JWT: "true"
       # Las de `verify_jwt = false` en supabase/config.toml. `node comprobar.mjs` avisa si no coinciden.
-      FUNCTIONS_PUBLIC: stripe-webhook,monthly-rescrape-job,trial-ending-reminder,widget-proxy,generate-sitemap,send-auth-email,registrar-invitacion-externa
+      FUNCTIONS_PUBLIC: stripe-webhook,trial-ending-reminder,widget-proxy,generate-sitemap,send-auth-email,registrar-invitacion-externa
     command: ["start", "--user-worker-request-idle-timeout", "150000", "--event-worker", "/home/deno/main/events", "--main-service", "/home/deno/main"]
 
   api-gw:

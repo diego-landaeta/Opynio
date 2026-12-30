@@ -25,13 +25,13 @@ Documentación completa de arquitectura, funcionalidades y guías de desarrollo 
 
 - ✅ **Usuarios**: Escribir y leer reseñas verificadas de negocios
 - ✅ **Negocios**: Reclamar y gestionar su perfil
-- ✅ **Administradores**: Moderar contenido e importar datos desde Google Maps
+- ✅ **Administradores**: Moderar contenido
 - ✅ **Planes Premium**: Funcionalidades avanzadas para negocios (Stripe)
 
 ### Diferenciadores Clave
 
 1. **Reseñas Auténticas**: Sistema de verificación y moderación
-2. **Importación Masiva**: Scraping automatizado desde Google Maps
+2. **Importación por CSV**: la empresa trae sus reseñas desde un fichero
 3. **Multi-idioma**: Soporte para español, portugués e inglés
 4. **Geolocalización**: Búsqueda por país y ubicación
 5. **Planes de Pago**: Integración completa con Stripe
@@ -64,7 +64,7 @@ Documentación completa de arquitectura, funcionalidades y guías de desarrollo 
 │  └─────────────────────────────────────┘   │
 │  ┌─────────────────────────────────────┐   │
 │  │ Edge Functions (Deno)               │   │
-│  │ - instant-full-scrape               │   │
+│  │ - import-reviews-csv                │   │
 │  │ - stripe-webhook                    │   │
 │  │ - create-checkout-session           │   │
 │  └─────────────────────────────────────┘   │
@@ -78,10 +78,10 @@ Documentación completa de arquitectura, funcionalidades y guías de desarrollo 
                │
                │ External APIs
                ↓
-┌─────────────────┬──────────────────┬─────────┐
-│   SerpAPI       │   Gemini AI      │ Stripe  │
-│ (Google Maps)   │ (Categorización) │ (Pagos) │
-└─────────────────┴──────────────────┴─────────┘
+┌─────────┐
+│ Stripe  │
+│ (Pagos) │
+└─────────┘
 ```
 
 ---
@@ -104,8 +104,6 @@ Documentación completa de arquitectura, funcionalidades y guías de desarrollo 
 - **Row Level Security** - Seguridad a nivel de fila
 
 ### APIs Externas
-- **SerpAPI** - Scraping de Google Maps
-- **Gemini AI** - IA para categorización (opcional)
 - **Stripe** - Procesamiento de pagos
 
 ### DevOps
@@ -121,7 +119,6 @@ Documentación completa de arquitectura, funcionalidades y guías de desarrollo 
 opynio/
 ├── docs/                           # 📚 Documentación
 │   ├── 01-DATABASE-SETUP.md       # SQL de base de datos
-│   ├── 02-SCRAPING-SYSTEM.md      # Sistema de scraping
 │   └── 03-PLATFORM-DOCUMENTATION.md # Este archivo
 │
 ├── src/                            # Código fuente
@@ -155,7 +152,7 @@ opynio/
 │
 ├── supabase/                       # Backend Supabase
 │   ├── functions/                  # Edge Functions
-│   │   └── instant-full-scrape/    # Función de scraping
+│   │   └── import-reviews-csv/     # Importar reseñas por CSV
 │   │       └── index.ts
 │   │
 │   └── migrations/                 # Migraciones SQL
@@ -245,7 +242,6 @@ pertenecen a ningún producto y siguen contando para la empresa.
 **Funcionalidades**:
 - Moderar reseñas
 - Gestionar reclamaciones de negocios
-- Importar desde Google Maps (scraping)
 - Ver estadísticas globales
 - Gestionar usuarios
 - Gestionar empresas destacadas
@@ -255,16 +251,11 @@ pertenecen a ningún producto y siguen contando para la empresa.
 - Activar o desactivar la sección **Productos** a una empresa enterprise, desde
   los permisos por funcionalidad
 
-### 6. Scraping de Google Maps
+### 6. Importación de reseñas por CSV
 
-Ver documento: [02-SCRAPING-SYSTEM.md](./02-SCRAPING-SYSTEM.md)
-
-**Características**:
-- Importación masiva de empresas
-- Extracción de reseñas
-- Progreso en tiempo real
-- Filtrado de duplicados
-- Límites inteligentes
+Desde el panel de la empresa (Reseñas), función `import-reviews-csv`. La importación automática
+desde Google (SerpAPI) se retiró en diciembre de 2026; las reseñas ya importadas se conservan con
+su etiqueta y su filtro.
 
 ---
 
@@ -334,7 +325,6 @@ CREATE POLICY "Admins can manage all businesses"
 | Reclamar negocio | ✅ | ✅ | ✅ |
 | Editar negocio | ❌ | ✅ (propio) | ✅ (todos) |
 | Moderar reseñas | ❌ | ❌ | ✅ |
-| Scraping | ❌ | ❌ | ✅ |
 | Gestionar usuarios | ❌ | ❌ | ✅ |
 
 ---
@@ -418,14 +408,12 @@ function MyComponent() {
 
 3. **Desplegar Edge Functions**:
    ```bash
-   supabase functions deploy instant-full-scrape
+   supabase functions deploy import-reviews-csv
    supabase functions deploy stripe-webhook
    ```
 
 4. **Configurar Secrets**:
    ```bash
-   supabase secrets set SERPAPI_KEY=your-key
-   supabase secrets set GEMINI_API_KEY=your-key
    supabase secrets set STRIPE_SECRET_KEY=sk_live_...
    supabase secrets set STRIPE_WEBHOOK_SECRET=whsec_...
    ```
@@ -589,8 +577,8 @@ console.error('❌ Error:', error.message);
 ### Base de Datos
 
 ```sql
--- Ver logs de cambios
-SELECT * FROM scraping_sessions
+-- Ver las últimas reseñas
+SELECT * FROM reviews
 WHERE created_at > NOW() - INTERVAL '1 hour'
 ORDER BY created_at DESC;
 ```
@@ -601,7 +589,6 @@ ORDER BY created_at DESC;
 
 - **Repositorio**: https://github.com/tu-usuario/opynio
 - **Supabase Dashboard**: https://app.supabase.com
-- **SerpAPI Docs**: https://serpapi.com/google-maps-api
 - **Stripe Docs**: https://stripe.com/docs
 - **Gemini AI**: https://ai.google.dev
 

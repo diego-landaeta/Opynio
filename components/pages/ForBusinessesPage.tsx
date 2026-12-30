@@ -90,13 +90,12 @@ const ForBusinessesPage: React.FC = () => {
   const countryInTitle = countryName ? ` ${t('common.in')} ${countryName}` : '';
 
   // Lo que todavia no esta en el panel se marca «Proximamente» (#17: la web no promete lo que no hay).
-  // La IA esta apagada (AI_ENABLED) y la importacion desde Google no funciona (SerpAPI sin contratar).
+  // La IA esta apagada (AI_ENABLED).
   const features: { icon: string; titleKey: string; descKey: string; comingSoon?: boolean }[] = [
     { icon: 'fa-solid fa-paper-plane', titleKey: 'forBusinessesPage.feature1Title', descKey: 'forBusinessesPage.feature1Desc' },
     { icon: 'fa-solid fa-robot', titleKey: 'forBusinessesPage.feature2Title', descKey: 'forBusinessesPage.feature2Desc', comingSoon: !AI_ENABLED },
     { icon: 'fa-solid fa-puzzle-piece', titleKey: 'forBusinessesPage.feature3Title', descKey: 'forBusinessesPage.feature3Desc' },
     { icon: 'fa-solid fa-chart-pie', titleKey: 'forBusinessesPage.feature4Title', descKey: 'forBusinessesPage.feature4Desc' },
-    { icon: 'fa-brands fa-google', titleKey: 'forBusinessesPage.feature5Title', descKey: 'forBusinessesPage.feature5Desc', comingSoon: true },
     { icon: 'fa-solid fa-location-dot', titleKey: 'forBusinessesPage.feature6Title', descKey: 'forBusinessesPage.feature6Desc' },
   ];
 
@@ -255,10 +254,6 @@ const ForBusinessesPage: React.FC = () => {
             <FaqItem
               question={t('forBusinessesPage.faq1Q')}
               answer={t('forBusinessesPage.faq1A')}
-            />
-            <FaqItem
-              question={t('forBusinessesPage.faq2Q')}
-              answer={t('forBusinessesPage.faq2A')}
             />
           </div>
         </section>
