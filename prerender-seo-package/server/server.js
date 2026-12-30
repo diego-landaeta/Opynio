@@ -1,5 +1,6 @@
 const express = require('express');
 const puppeteer = require('puppeteer-core');
+const zlib = require('zlib');
 
 const app = express();
 const PORT = 3002;
@@ -7,7 +8,9 @@ const PORT = 3002;
 // ============================================
 // CONFIGURACIÓN - OPTIMIZADO PARA SEO
 // ============================================
-const CACHE_TTL = 60 * 60 * 1000; // 1 hora de caché (antes: 5 min)
+const CACHE_TTL = 60 * 60 * 1000; // 1 hora: hasta aquí, la página guardada está al día
+// Pasada la hora se sigue dando la guardada, al momento, y se prepara otra por detrás.
+const CACHE_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
 const MAX_CACHE_SIZE = 1000; // Máximo 1000 páginas en caché (antes: 100)
 const RENDER_TIMEOUT = 30000; // 30 segundos timeout
 
@@ -24,30 +27,26 @@ function quitarScripts(html) {
         .replace(/<link\b[^>]*rel="modulepreload"[^>]*>/gi, '');
 }
 
-function responder503(res, url, html) {
-    console.warn(`[RENDER] Datos no disponibles, 503: ${url}`);
-    return res.status(503).set('Retry-After', '600').send(html);
-}
-
+// El HTML se guarda comprimido: cabe la semana entera sin llenar la memoria.
 function getCached(url) {
     const cached = cache.get(url);
-    if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
-        console.log(`[CACHE HIT] ${url}`);
-        return cached.html;
+    if (!cached) return null;
+    const edad = Date.now() - cached.timestamp;
+    if (edad >= CACHE_MAX_AGE) {
+        cache.delete(url);
+        return null;
     }
-    if (cached) {
-        cache.delete(url); // Expirado, eliminar
-    }
-    return null;
+    return { html: zlib.gunzipSync(cached.gz).toString('utf8'), vieja: edad >= CACHE_TTL };
 }
 
 function setCache(url, html) {
-    // Limpiar caché si está llena
+    // Se borra antes de poner: la renovada pasa al final y al llenarse sale la más antigua.
+    cache.delete(url);
     if (cache.size >= MAX_CACHE_SIZE) {
         const oldestKey = cache.keys().next().value;
         cache.delete(oldestKey);
     }
-    cache.set(url, { html, timestamp: Date.now() });
+    cache.set(url, { gz: zlib.gzipSync(html), timestamp: Date.now() });
     console.log(`[CACHE SET] ${url} (${cache.size} items en caché)`);
 }
 
@@ -129,24 +128,39 @@ app.get('/cache/clear', (req, res) => {
     res.json({ cleared: size });
 });
 
-// Renderizar página
-app.get('/render', async (req, res) => {
-    const url = req.query.url;
-    if (!url) {
-        return res.status(400).send('Missing url parameter');
+// Dos visitas a la vez a la misma página la preparan una sola vez.
+const enCurso = new Map();
+function preparar(url) {
+    if (!enCurso.has(url)) {
+        enCurso.set(url, renderizar(url).then(r => {
+            if (r.status === 200) setCache(url, r.html);
+            // Ya no existe o se ha movido: fuera la guardada. Con un fallo pasajero (500, 503) se queda.
+            else if (r.status === 404 || r.status === 301) cache.delete(url);
+            return r;
+        }).finally(() => enCurso.delete(url)));
     }
+    return enCurso.get(url);
+}
 
-    // Validar que es una URL de Opynio
-    if (!url.includes('web.opynio.com')) {
-        return res.status(403).send('Only web.opynio.com URLs allowed');
+// Renovar por detrás, de una en una para no quitar sitio a quien está esperando.
+const porRenovar = new Set();
+let renovando = false;
+async function renovar(url) {
+    porRenovar.add(url);
+    if (renovando) return;
+    renovando = true;
+    try {
+        for (const u of porRenovar) {
+            await preparar(u).catch(e => console.error(`[RENOVAR] ${u}: ${e.message}`));
+            porRenovar.delete(u);
+        }
+    } finally {
+        renovando = false;
     }
+}
 
-    // Verificar caché
-    const cached = getCached(url);
-    if (cached) {
-        return res.send(cached);
-    }
-
+// Abre la página en Chrome y devuelve { status, html, location }. No responde a nadie.
+async function renderizar(url) {
     let page = null;
     try {
         const browserInstance = await getBrowser();
@@ -200,15 +214,15 @@ app.get('/render', async (req, res) => {
             // React Router redirigió (ej: país incorrecto, slug canonicalización)
             // Devolver HTTP 301 para que Google actualice su índice
             console.log(`[REDIRECT 301] ${url} → ${finalUrl}`);
-            res.status(301).set('Location', finalUrl).set('Cache-Control', 'public, max-age=86400').send('');
-            return;
+            return { status: 301, location: finalUrl };
         }
 
         const html = quitarScripts(await page.content());
 
         // Fallo pasajero de datos: 503, nunca 404 ni cache. El buscador vuelve mas tarde.
         if (!cargada || html.includes('name="prerender-status-code" content="503"')) {
-            return responder503(res, url, html);
+            console.warn(`[RENDER] Datos no disponibles, 503: ${url}`);
+            return { status: 503, html };
         }
 
         // SEO: Detectar si es página 404 para devolver código HTTP correcto
@@ -223,19 +237,9 @@ app.get('/render', async (req, res) => {
                           html.includes('Pagina non trovata') ||
                           html.includes('Página não encontrada');
 
-        // Guardar en caché (solo si no es 404)
-        if (!is404Page) {
-            setCache(url, html);
-        }
-
         console.log(`[RENDER] Completado: ${url}${is404Page ? ' (404)' : ''}`);
 
-        // Devolver código HTTP apropiado
-        if (is404Page) {
-            res.status(404).send(html);
-        } else {
-            res.send(html);
-        }
+        return { status: is404Page ? 404 : 200, html };
 
     } catch (error) {
         console.error(`[ERROR] ${url}: ${error.message}`);
@@ -245,7 +249,7 @@ app.get('/render', async (req, res) => {
             browser = null;
         }
 
-        res.status(500).send('Error rendering page');
+        return { status: 500 };
     } finally {
         // Siempre cerrar la página
         if (page) {
@@ -256,6 +260,32 @@ app.get('/render', async (req, res) => {
             }
         }
     }
+}
+
+// Renderizar página
+app.get('/render', async (req, res) => {
+    const url = req.query.url;
+    if (!url) {
+        return res.status(400).send('Missing url parameter');
+    }
+
+    // Validar que es una URL de Opynio
+    if (!url.includes('web.opynio.com')) {
+        return res.status(403).send('Only web.opynio.com URLs allowed');
+    }
+
+    const cached = getCached(url);
+    if (cached) {
+        console.log(`[CACHE HIT${cached.vieja ? ' VIEJA' : ''}] ${url}`);
+        if (cached.vieja) renovar(url);
+        return res.send(cached.html);
+    }
+
+    const r = await preparar(url);
+    if (r.status === 301) return res.status(301).set('Location', r.location).set('Cache-Control', 'public, max-age=86400').send('');
+    if (r.status === 503) return res.status(503).set('Retry-After', '600').send(r.html);
+    if (r.status === 500) return res.status(500).send('Error rendering page');
+    return res.status(r.status).send(r.html);
 });
 
 // ============================================
