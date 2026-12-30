@@ -279,10 +279,8 @@ export const getLanguageForCountryCode = (countryCode: string | null | undefined
         case 'US':
         case 'CA':
             return 'en';
-        // /en/... (alias en constants.ts, sitemap antiguo) NO se mapea aqui: cae
-        // en el espanol por defecto, como en master, que es como esta indexado
-        // (/en/explore con el contenido en espanol). Sus rutas en ingles se
-        // sirven igual: el router acepta cualquier idioma tras un alias.
+        // Los alias /en, /ko, /ja... son codigos de IDIOMA, no paises: no van
+        // aqui (SV es El Salvador, no sueco). Ver getLanguageForUrlPrefix.
         case 'IE':
             return 'ie';
         case 'SG':
@@ -367,6 +365,19 @@ export const getLanguageForCountryCode = (countryCode: string | null | undefined
     }
 };
 
+/**
+ * Idioma de una URL con prefijo (/xx/...): el del pais si es un pais del
+ * selector y, si es un alias que coincide con un idioma de la app (/en, /cn,
+ * /ja, /ko... en URL_PREFIX_ALIASES), ese idioma. /ve y el resto, espanol.
+ * Antes los alias se veian en espanol: Google tenia /en/* y /cn/* como copias
+ * de las paginas de /es.
+ */
+export const getLanguageForUrlPrefix = (prefix: string): Language => {
+  const lc = prefix.toLowerCase();
+  if (COUNTRIES.some(c => c.code.toLowerCase() === lc)) return getLanguageForCountryCode(lc);
+  return isSupportedLanguage(lc) ? lc : 'es';
+};
+
 export const translateCategoryString = (
   categoryString: string | null | undefined,
   t: (key: string, params?: Record<string, string | number>) => string
@@ -434,12 +445,7 @@ const setPendingLanguage = (lang: Language | null) => {
 const languageFromUrl = (): Language => {
   const first = window.location.pathname.split('/').filter(Boolean)[0];
   if (!first || first === 'admin') return 'es';
-  // Solo los paises del selector (COUNTRIES) dan idioma, como en master, donde
-  // lo ponia LanguagePopup y solo para esos paises. Los alias (/cn, /en, /ve:
-  // URL_PREFIX_ALIASES) se ven en espanol en la primera visita.
-  if (/^[a-z]{2}$/i.test(first)) {
-    return COUNTRIES.some(c => c.code === first.toUpperCase()) ? getLanguageForCountryCode(first) : 'es';
-  }
+  if (/^[a-z]{2}$/i.test(first)) return getLanguageForUrlPrefix(first);
   let seg = first;
   try { seg = decodeURIComponent(first); } catch { /* segmento mal codificado */ }
   return detectLanguageFromPath(seg) || 'es';
