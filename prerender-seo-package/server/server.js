@@ -377,7 +377,8 @@ app.get('/render', async (req, res) => {
 // ============================================
 // INICIAR SERVIDOR
 // ============================================
-app.listen(PORT, () => {
+// Solo desde el propio servidor: nginx entra por 127.0.0.1.
+app.listen(PORT, '127.0.0.1', () => {
     console.log(`[SERVER] Prerender corriendo en puerto ${PORT}`);
     console.log(`[CONFIG] Caché TTL: ${CACHE_TTL/1000}s, Max: ${MAX_CACHE_SIZE} items`);
 });
