@@ -5,7 +5,9 @@
 --    Cortarla no hace falta y la deja sin leer hasta un minuto;
 --  · supabase_admin: es superusuario, no se puede cortar. Es de la plataforma y no escribe datos de Opynio.
 -- El fichero entero de una vez, en una sola transacción (en psql, con -1). El resultado son las conexiones de
--- antes que siguen vivas: tiene que salir VACÍO. Si no, repetir.
+-- antes que siguen vivas: tiene que salir VACÍO. Si no, repetir. Por la API de gestión, cuando la última consulta
+-- sale vacía llega el resultado de una anterior: hay que preguntarla aparte, con la hora de antes de cortar en lugar
+-- de now().
 select count(pg_terminate_backend(a.pid, 5000))
   from pg_stat_activity a join pg_roles r on r.rolname = a.usename
  where a.backend_type = 'client backend' and a.datname = current_database()

@@ -38,4 +38,13 @@ for que in tables sequences functions; do sql -c "alter default privileges for r
 restaura 3-opynio
 sql < ensayo/apagar.sql
 sql -c 'analyze'
+# Que lo de dentro sea lo mismo, no solo el número de filas. Aquí y no después: en cuanto arrancan los servicios o se
+# cambian las direcciones guardadas, los dos lados dejan de ser idénticos.
+sql < ensayo/huellas.sql | LC_ALL=C sort > "$copia/huellas-servidor.txt"
+if [ -s "$copia/huellas-nube.txt" ]; then
+  diff "$copia/huellas-nube.txt" "$copia/huellas-servidor.txt" || { echo 'ALTO: el contenido NO es igual (<, la nube; >, este servidor).'; exit 1; }
+  echo "Contenido idéntico: $(wc -l < "$copia/huellas-servidor.txt") tablas y secuencias."
+else
+  echo "AVISO: contenido sin comparar, falta $copia/huellas-nube.txt (ver ensayo/huellas.sql)."
+fi
 echo 'Cargada. Faltan los archivos (ensayo/archivos.mjs), levantar todo y comparar.'

@@ -1,6 +1,6 @@
 # Opynio: pasar la web al Supabase de nuestro servidor
 
-Nada de esto está publicado. Cada paso que toca la web, el widget o el proyecto actual necesita el sí de Diego.
+**Hecho el 29/12/2026**: Opynio ya va con nuestro servidor. Esto queda para volver atrás o repetirlo, con lo que se corrigió esa noche. Cada paso que toca la web, el widget o el proyecto actual necesita el sí de Diego.
 
 La web, el mapa del sitio, el prerender y el widget se cambian con **un solo comando**, y con el mismo se vuelve:
 
@@ -18,6 +18,8 @@ cambiar-origen.sh nube      # volver
 | Widget sin caché (respaldo) | La dirección de `widget.js`, puesta al compilar. No cambia de versión |
 
 Si falta un fichero, si el servidor no contesta o si nginx no valida, el comando no cambia nada. Si falla a medias, se deshace solo.
+
+La comprobación pregunta a este nginx (`--resolve`), no a Cloudflare, que guarda `widget.js` hasta 4 horas y daría el viejo. Por lo mismo, quien visite una web con el widget puede recibir el de antes durante ese rato. No importa: los datos los pide a `web.opynio.com/widget-api`, que sí cambia al momento; solo su respaldo sigue siendo la nube.
 
 ## Antes del día (sin corte)
 
@@ -44,10 +46,10 @@ Si falta un fichero, si el servidor no contesta o si nginx no valida, el comando
 | --- | --- | --- |
 | 1 | `touch /var/www/web.opynio.com/mantenimiento/ON`: la web enseña el aviso; el widget sigue con su copia | 1 s |
 | 2 | En la nube, `tareas-parar.sql`, `nube-1-solo-lectura.sql` y `nube-2-cortar.sql`, de uno en uno | **4 s** |
-| 3 | `comprobar-corte.mjs` contra la nube: una cuenta, un archivo y una reseña tienen que dar error 10 s seguidos. **Si no sale «Se puede copiar», no se sigue** | **16 s** |
-| 4 | Copia de la base desde el servidor, con `pg_dump -Fc`. La clave temporal de la nube dura 5 minutos: da para la copia y para comparar (paso 9), pero si algo se alarga hay que pedir otra | **61 s** |
-| 5 | Copia de los archivos (son 6) | **14 s** |
-| 6 | Base nueva y `ensayo/cargar.sh` | **47 s** |
+| 3 | `comprobar-corte.mjs` contra la nube: una cuenta, un archivo y una reseña tienen que dar error 10 s seguidos. **Si no sale «Se puede copiar», no se sigue**. Si la nube contesta 402, ver [más abajo](#si-la-nube-está-cortada-por-cuota-402) | **16 s** |
+| 4 | Copia de la base desde el servidor, con `pg_dump -Fc`, y enseguida `ensayo/huellas.sql` en la nube, guardado como `huellas-nube.txt` junto a la copia. La clave temporal de la nube dura 5 minutos: da para la copia y para comparar (paso 9), pero si algo se alarga hay que pedir otra | **61 s** |
+| 5 | Copia de los archivos (son 6) con `traer-archivos.mjs`: si uno no llega entero, no hay copia | **14 s** |
+| 6 | Base nueva y `ensayo/cargar.sh`. Al acabar compara el contenido con `huellas-nube.txt`: **si una tabla no es igual, se para** | **47 s** |
 | 7 | Secretos de Vault, `direcciones-guardadas.sql` y `tareas-programadas.sql` (nacen paradas) | unos segundos |
 | 8 | `docker compose up -d --wait` y `ensayo/archivos.mjs` | **1 min 2 s** |
 | 9 | `ensayo/comparar.sql` en los dos lados: idénticos | **4 s** |
@@ -59,7 +61,16 @@ Si falta un fichero, si el servidor no contesta o si nginx no valida, el comando
 
 Las máquinas suman unos **4 minutos**. Con lo que se hace a mano y las pruebas, contar con **30 minutos** de aviso en la web.
 
-`comparar.sql` va antes que `probar.mjs`, que crea y borra una cuenta de prueba.
+`comparar.sql` va antes que `probar.mjs`, que crea y borra una cuenta de prueba. Mira filas, permisos, políticas y funciones; el contenido lo mira `huellas.sql`, y solo puede ser justo después de cargar: el paso 7 cambia direcciones y al arrancar los servicios ya se escribe.
+
+### Si la nube está cortada por cuota (402)
+
+Pasó el día del cambio: sin cuota, la nube contesta 402 en datos, acceso, archivos y funciones. La base sigue leyéndose, por conexión directa y por la API de gestión, así que el corte se puede hacer igual:
+
+- **Paso 2**: el mismo. El 402 no lo sustituye: se quita al ampliar el plan o al cambiar de mes, y no para a quien entra directo a la base.
+- **Paso 3**: `comprobar-corte.mjs` acepta el 402 de cuota como «por aquí no se escribe», pero pide además `SUPABASE_PAT` para ver en la base que los dos candados están puestos. Sin eso no da el visto bueno.
+- **Paso 5**: los archivos no se pueden bajar; lo que llega es el error. Vale una copia anterior si `traer-archivos.mjs <carpeta> comprobar` dice que tiene los mismos. Por eso conviene hacer esa copia unos días antes.
+- **Volver atrás no sirve** mientras siga cortada: la web leería el 402. Antes habría que ampliar el plan.
 
 ### Por qué la nube se cierra con dos candados
 
@@ -84,10 +95,12 @@ Las máquinas suman unos **4 minutos**. Con lo que se hace a mano y las pruebas,
 
 ## Cómo se ha probado
 
+- El cambio de verdad, el 29/12/2026, con la nube cortada por cuota: cierre, copia, contenido idéntico, cambio, y después entrar, Google, correos, una reseña, el pago hasta la pantalla de Stripe y una suscripción de prueba.
+- `prueba/probar-cuota.mjs`, sin Docker, contra una nube de mentira: abierta, en solo lectura y con 402. No da el visto bueno si la base no está cerrada, y ningún error se guarda como archivo.
 - `prueba/probar.sh`, en un nginx 1.18 desechable (la versión del servidor): cambio, vuelta y cinco averías (servidor caído, fichero que falta, nginx que no valida, mapa que falla y web publicada después). En las cinco se queda todo como estaba. Y dos al volver: el mapa de la nube tarda 40 s o no contesta. La vuelta se hace igual y sale un aviso, porque deshacerla dejaría la web en el servidor del que se quiere salir.
 - La web compilada con `api.opynio.com`, contra los datos del ensayo, a 1280 y 375 px: portada, buscador, empresas y acceso. Ninguna petición a la nube y ningún error.
 - El mapa del sitio, igual en los dos lados: 1.386 direcciones. La nube tardó 6,2 s y el servidor 0,5 s.
 - Los SQL del servidor nuevo, en el ensayo, dentro de una transacción que se deshace.
 - El cierre de la nube, en el ensayo, con `prueba/probar-corte.sh`: 15 clientes creando cuentas, subiendo archivos y guardando datos sin parar mientras se congela y se abre. Desde el visto bueno de la comprobación no entró nada, las lecturas no fallaron ni una vez y el ensayo quedó como estaba.
 
-**Sin probar:** los SQL del cierre en la propia nube (solo en el ensayo; allí se ha mirado, sin escribir, que `postgres` es dueño de la base y puede cortar conexiones), entrar con Google, un correo y un pago.
+**Sin probar:** abrir otra vez la nube de verdad con `nube-abrir.sql` (solo en el ensayo).

@@ -1,4 +1,5 @@
--- La misma consulta en los dos lados; las dos salidas tienen que ser iguales.
+-- La misma consulta en los dos lados; las dos salidas tienen que ser iguales. De los datos solo cuenta filas: que lo de
+-- dentro sea lo mismo se mira antes, con huellas.sql.
 -- El search_path fijo hace que los dos lados escriban igual las políticas.
 SET search_path = pg_catalog;
 SELECT 'filas' AS que, c.relname AS nombre,

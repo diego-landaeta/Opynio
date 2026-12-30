@@ -2,7 +2,7 @@
 
 Sustituye al proyecto de Supabase en la nube. Sale del montaje oficial (`self-hosted/v0.8.7`) y lleva solo lo que Opynio usa.
 
-**Estado: preparado para el ensayo. No está instalado en ningún servidor y no toca producción.**
+**Estado: en producción desde el 29/12/2026.** El ensayo de abajo borra la base: nunca en la carpeta que está en marcha.
 
 | Servicio | Para qué | Memoria | Procesador |
 | --- | --- | --- | --- |
@@ -57,18 +57,18 @@ Para pasar las pruebas por la dirección pública: `API_BASE=https://api.opynio.
 
 ## El ensayo
 
-La copia es una carpeta con `opynio-completa.dump` (`pg_dump -Fc` de toda la base), `archivos.json` y `archivos/`. Lleva datos personales: nunca en GitHub.
+La copia es una carpeta con `opynio-completa.dump` (`pg_dump -Fc` de toda la base), `archivos.json` y `archivos/` (los dos, de `../cambio/traer-archivos.mjs`) y `huellas-nube.txt` (la salida de `ensayo/huellas.sql` en la nube, sacada a la vez que la copia). Lleva datos personales: nunca en GitHub.
 
 1. `funciones.env` con **vacías** todas las que sacan algo fuera: las `STRIPE_*` (cobros), `MAKE_WEBHOOK_URL` (manda correos), `META_CAPI_TOKEN` (conversiones a Meta) y `CERTIFEX_REGISTRO_CLAVE` (altas desde Certifex). En `.env`, `GOOGLE_ACTIVO=false`. Se comprueba con `node comprobar.mjs --ensayo`, que lee los ficheros sin enseñar ningún valor.
-2. `bash ensayo/cargar.sh <copia>`: sobre una base nueva, carga accesos, esquema y datos. No carga las tareas programadas (llaman a la producción actual) ni Vault (cifrado con la clave del otro proyecto).
+2. `bash ensayo/cargar.sh <copia>`: sobre una base nueva, carga accesos, esquema y datos. No carga las tareas programadas (llaman a la producción actual) ni Vault (cifrado con la clave del otro proyecto). Al final compara el contenido de cada tabla con `huellas-nube.txt` y se para si algo no es igual; sin ese fichero, avisa de que no se ha comparado.
 3. `docker compose up -d --wait` y `node ensayo/archivos.mjs <copia>`.
-4. `ensayo/comparar.sql` en los dos lados: la salida tiene que ser idéntica. **Mirar sobre todo las líneas `ejecuta`**: una base nueva abre por defecto a cualquiera las funciones que se cargan en ella, y ahí se ve. `cargar.sh` ya lo evita.
+4. `ensayo/comparar.sql` en los dos lados: la salida tiene que ser idéntica. Cuenta filas y compara permisos, políticas y funciones; del contenido responde el paso 2. **Mirar sobre todo las líneas `ejecuta`**: una base nueva abre por defecto a cualquiera las funciones que se cargan en ella, y ahí se ve. `cargar.sh` ya lo evita.
 5. `node ensayo/probar.mjs` (en el servidor, que lleva Node 20: `node --experimental-websocket ensayo/probar.mjs`): lectura anónima, alta y acceso, permisos, aviso en vivo, archivos, funciones y rutas cerradas.
 6. Al acabar, `docker compose down -v` borra los datos.
 
 Hecho en local y en el servidor el 29/12/2026, con la copia de ese día: carga sin errores en menos de un minuto, comparación idéntica en sus 593 líneas y las 22 pruebas bien.
 
-Sin probar: entrar con Google, un cobro y un correo de verdad. En el ensayo van apagados.
+Google, el pago y los correos van apagados en el ensayo: se probaron el día del cambio.
 
 ## El día del cambio y la vuelta atrás
 
