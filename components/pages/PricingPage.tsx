@@ -196,7 +196,6 @@ const PricingPage = () => {
                 { key: 'pricingPage.starterFeature4', icon: 'fa-solid fa-robot' },
                 { key: 'pricingPage.starterFeature5', icon: 'fa-solid fa-filter' },
                 { key: 'pricingPage.starterFeature6', icon: 'fa-solid fa-file-csv' },
-                { key: 'pricingPage.starterFeature7', icon: 'fa-solid fa-plug-circle-bolt' },
             ],
             isPopular: false,
         },

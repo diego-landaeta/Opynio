@@ -117,7 +117,7 @@ async function getGenAI() {
 ```typescript
 manualChunks: (id) => {
   if (id.includes('/pages/admin/')) {
-    if (id.includes('AdminScrapingPage') || id.includes('AdminBulkEditPage')) {
+    if (id.includes('AdminBulkEditPage')) {
       return 'admin-heavy';
     }
     return 'admin-core';
@@ -125,7 +125,7 @@ manualChunks: (id) => {
 }
 ```
 
-Mejor cache: si cambias scraping, no se reinvalida el resto del admin.
+Mejor cache: si cambias la edición masiva, no se reinvalida el resto del admin.
 
 ### Solución 4 — Brotli en servidor
 

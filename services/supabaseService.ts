@@ -1415,20 +1415,6 @@ export const finishBusinessSignup = async (_userId: string, businessData: any) =
   return { id: businessId };
 };
 
-export const checkGoogleMapsUrlIsTaken = async (googleMapsUrl: string) => {
-  const { data, error } = await supabase
-    .from('businesses')
-    .select('id')
-    .eq('google_maps_url', googleMapsUrl)
-    .maybeSingle();
-  if (error) throw error;
-  return data !== null;
-};
-
-export const checkGoogleMapsUrlExists = async (googleMapsUrl: string) => {
-  return checkGoogleMapsUrlIsTaken(googleMapsUrl);
-};
-
 // ==================== REVIEW FUNCTIONS ====================
 
 // Bucket de fotos y audios de resena. Las politicas de storage exigen que el
@@ -3335,7 +3321,6 @@ export interface PlatformStats {
   } | null;
   subscriptions: { byStatus: Record<string, number>; cancelAtPeriodEnd: number; pastDue: number; paidByPlan: Record<string, number> } | null;
   requests: { claimsOpen: number; bugsOpen: number; appealsOpen: number } | null;
-  scraping: { queuePending: number; queueFailed: number; queueScheduled: number; queueCompleted: number; sessionsRunning: number | null; lastSessionAt: string | null } | null;
   trends: { weekStart: string; reviews: number; signups: number }[] | null;
   top: { byReviews: PlatformTopBusiness[]; byRating: PlatformTopBusiness[]; minReviews: number } | null;
 }
@@ -3385,12 +3370,6 @@ export const normalizePlatformStats = (raw: any): PlatformStats => {
     requests: isObj(r.requests) ? {
       claimsOpen: num(r.requests.claims_open), bugsOpen: num(r.requests.bugs_open), appealsOpen: num(r.requests.appeals_open),
     } : null,
-    scraping: isObj(r.scraping) ? {
-      queuePending: num(r.scraping.queue_pending), queueFailed: num(r.scraping.queue_failed),
-      queueScheduled: num(r.scraping.queue_scheduled), queueCompleted: num(r.scraping.queue_completed),
-      sessionsRunning: numOrNull(r.scraping.sessions_running),
-      lastSessionAt: typeof r.scraping.last_session_at === 'string' ? r.scraping.last_session_at : null,
-    } : null,
     trends: Array.isArray(r.trends)
       ? r.trends.filter(isObj).map(w => ({ weekStart: String(w.week_start), reviews: num(w.reviews), signups: num(w.signups) }))
       : null,
@@ -3439,7 +3418,6 @@ export const getAdminPlatformStats = async (): Promise<PlatformStats> => {
     reviews: { published: published.count ?? 0, pending: pending.count ?? 0, new7d: null, new30d: null, oldestPending: null, avgRating: null, ratingDistribution: null, bySource: null },
     subscriptions: null,
     requests: claims.error || bugs.error || appeals.error ? null : { claimsOpen: claims.count ?? 0, bugsOpen: bugs.count ?? 0, appealsOpen: appeals.count ?? 0 },
-    scraping: null,
     trends: null,
     top: null,
   };
@@ -4433,135 +4411,6 @@ export const searchAssignableUsers = async (searchTerm: string) => {
     .limit(20);
   if (error) throw error;
   return data || [];
-};
-
-// ==================== SCRAPING FUNCTIONS ====================
-
-export interface InstantFullScrapeResult {
-  success: boolean;
-  business?: any;
-  reviews?: any[];
-  error?: string;
-}
-
-export interface ScrapingSession {
-  id: string;
-  business_id: string;
-  status: string;
-  total_reviews: number;
-  scraped_reviews: number;
-  created_at: string;
-  updated_at: string;
-}
-
-// La Edge Function import-google-reviews no esta en el repo (puede estar solo
-// desplegada). Si no existe responde 404: se traduce a un mensaje claro en vez
-// de "Edge Function returned a non-2xx status code".
-export const importSerpApiGoogleReviews = async (businessId: string, googleMapsUrl: string) => {
-  const { data, error } = await supabase.functions.invoke('import-google-reviews', {
-    body: { businessId, googleMapsUrl },
-  });
-  if (error) {
-    const status = (error as any)?.context?.status;
-    throw new Error(status === 404
-      ? 'La importación de reseñas desde Google no está disponible en este momento.'
-      : await functionErrorMessage(error, 'No se pudieron importar las reseñas de Google.'));
-  }
-  return data;
-};
-
-export const getScrapingQueue = async () => {
-  const { data, error } = await supabase
-    .from('scraping_queue')
-    .select('*')
-    .order('created_at', { ascending: false });
-  if (error) throw error;
-  return data || [];
-};
-
-/**
- * Mensaje legible de un error de Edge Function. supabase-js lanza siempre
- * "Edge Function returned a non-2xx status code" y deja el cuerpo de la
- * respuesta en error.context; ahi viene el motivo real ({ error | details |
- * message }), que es lo que hay que ensenar al usuario.
- */
-export const functionErrorMessage = async (error: any, fallback: string): Promise<string> => {
-  try {
-    const context = error?.context;
-    if (context && typeof context.json === 'function') {
-      const body = await context.clone().json();
-      const detail = body?.details || body?.error || body?.message;
-      if (typeof detail === 'string' && detail.trim()) return detail;
-    }
-  } catch { /* cuerpo no JSON */ }
-  const message = error?.message;
-  if (typeof message === 'string' && message && !/non-2xx status code/i.test(message)) return message;
-  return fallback;
-};
-
-/**
- * Encola busquedas de Google Maps para el scraping. Antes insertaba a mano en
- * scraping_queue (guardando el array de URLs como texto, sin buscar nada) y
- * avisaba "undefined empresas anadidas". La Edge Function start-scraping-search
- * hace la busqueda y encola cada negocio encontrado.
- */
-export const startScrapingSearch = async (searchUrls: string[], country: string) => {
-  const { data, error } = await supabase.functions.invoke('start-scraping-search', {
-    body: { searchUrls, country },
-  });
-  if (error) throw new Error(await functionErrorMessage(error, 'No se pudo iniciar la búsqueda.'));
-  return data as { added_to_queue: number; message?: string };
-};
-
-export const deleteScrapingQueueItems = async (ids: string[]) => {
-  const { error } = await supabase
-    .from('scraping_queue')
-    .delete()
-    .in('id', ids);
-  if (error) throw error;
-};
-
-export const updateScrapingQueueItem = async (id: string, updates: any) => {
-  const { data, error } = await supabase
-    .from('scraping_queue')
-    .update(updates)
-    .eq('id', id)
-    .select()
-    .single();
-  if (error) throw error;
-  return data;
-};
-
-/**
- * Importacion completa. La funcion espera { searchUrls, country, maxBusinesses };
- * antes se enviaba { googleMapsUrl } y siempre fallaba. Ademas el error se
- * devolvia como { success: false } sin `errors`, y la pagina se caia al leer
- * errors.length. Ahora un fallo se lanza y la pagina lo muestra como aviso.
- */
-export const instantFullScrape = async (
-  searchUrls: string[],
-  country: string,
-  maxBusinesses?: number
-): Promise<InstantFullScrapeResult> => {
-  const { data, error } = await supabase.functions.invoke('instant-full-scrape', {
-    body: { searchUrls, country, maxBusinesses },
-  });
-  if (error) throw new Error(await functionErrorMessage(error, 'No se pudo completar la importación.'));
-  const result = data as InstantFullScrapeResult;
-  if (result && (result as any).success === false) {
-    throw new Error((result as any).error || 'No se pudo completar la importación.');
-  }
-  return { ...result, errors: (result as any)?.errors ?? [] } as InstantFullScrapeResult;
-};
-
-export const getScrapingSession = async (sessionId: string): Promise<ScrapingSession | null> => {
-  const { data, error } = await supabase
-    .from('scraping_sessions')
-    .select('*')
-    .eq('id', sessionId)
-    .single();
-  if (error) return null;
-  return data as ScrapingSession;
 };
 
 // ==================== SLUG & URL REDIRECT FUNCTIONS ====================

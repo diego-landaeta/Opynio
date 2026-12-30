@@ -133,7 +133,6 @@ export const withoutPaidProfileFields = <T extends Record<string, unknown>>(upda
 const FUNCIONES_PROXIMAMENTE: ReadonlySet<string> = new Set([
     "pricingPage.starterFeature5",    // Filtros basicos de reseñas (el panel no tiene filtros)
     "pricingPage.starterFeature6",    // Exportacion de datos (CSV)
-    "pricingPage.starterFeature7",    // Integracion con Google Reviews
     "pricingPage.growthFeature5",     // Archivo de reseñas
     "pricingPage.growthFeature9",     // Acceso a API
     "pricingPage.growthFeature10",    // Informes de rendimiento

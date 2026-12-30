@@ -626,10 +626,6 @@ const HomePage: React.FC = () => {
                         <div><p className="text-2xl sm:text-3xl md:text-4xl font-bold text-brand-green dark:text-white">{t('homepage.stat2Title')}</p><p className="text-gray-600 dark:text-gray-300 text-xs sm:text-sm mt-1 sm:mt-2">{t('homepage.stat2Desc')}</p></div>
                         <div><p className="text-2xl sm:text-3xl md:text-4xl font-bold text-brand-green dark:text-white">{t('homepage.stat3Title')}</p><p className="text-gray-600 dark:text-gray-300 text-xs sm:text-sm mt-1 sm:mt-2">{t('homepage.stat3Desc')}</p></div>
                     </div>
-                    <div className="border-t border-gray-300 dark:border-gray-600 pt-5 sm:pt-6 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-                        <div className="text-2xl sm:text-3xl text-gray-500 dark:text-gray-300"><i className="fab fa-google"></i></div>
-                        <div className="text-center sm:text-left"><p className="font-bold text-sm sm:text-base text-gray-800 dark:text-white">{t('homepage.googleIntegrationTitle')}</p><p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1">{t('homepage.googleIntegrationSubtitle')}</p></div>
-                    </div>
                 </section>
 
                 <section className="bg-green-50/50 dark:bg-green-900/20 p-5 sm:p-6 md:p-8 rounded-lg sm:rounded-xl border border-green-100 dark:border-green-800/30">

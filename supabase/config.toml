@@ -429,11 +429,8 @@ enabled = true
 [functions.stripe-webhook]
 verify_jwt = false
 
-[functions.monthly-rescrape-job]
-verify_jwt = false
-
 # Aviso a 7 dias del fin de la prueba gratuita: lo llama un cron diario con
-# `Authorization: Bearer <CRON_SECRET>` (misma barrera que monthly-rescrape-job).
+# `Authorization: Bearer <CRON_SECRET>`, su unica barrera.
 [functions.trial-ending-reminder]
 verify_jwt = false
 

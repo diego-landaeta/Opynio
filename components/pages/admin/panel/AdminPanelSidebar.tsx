@@ -127,7 +127,6 @@ const useNavGroups = (queues: SidebarQueues, pathname: string) => {
                 item('create', `/${es.adminCreateBusiness}`, 'fa-circle-plus', tk('createBusiness')),
                 item('bulk', `/${es.adminBulkEdit}`, 'fa-pen-to-square', tk('ovNavBulk')),
                 item('urls', `/${es.adminUrls}`, 'fa-link', tk('ovNavUrls')),
-                item('scraping', `/${es.adminScraping}`, 'fa-robot', tk('scraping')),
             ],
         },
         {

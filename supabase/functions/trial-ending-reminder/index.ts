@@ -5,7 +5,7 @@
 // y no manda nada al cliente por si mismo, asi que lo hace esta funcion con un
 // cron DIARIO (ver docs/PRECIOS-NUEVOS.md).
 //
-// Seguridad: igual que monthly-rescrape-job. verify_jwt = false (config.toml) y
+// Seguridad: verify_jwt = false (config.toml) y
 // la unica barrera es `Authorization: Bearer <CRON_SECRET>`; sin secret
 // configurado falla cerrado (401). CORS restringido (_shared/cors.ts).
 //

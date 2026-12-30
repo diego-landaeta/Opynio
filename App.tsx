@@ -126,11 +126,9 @@ const EditBusinessPage = lazy(() => import('./components/pages/business/EditBusi
 const SearchResultsPage = lazy(() => import('./components/pages/SearchResultsPage'));
 const WhatsNewPage = lazy(() => import('./components/pages/WhatsNewPage'));
 const BusinessesPage = lazy(() => import('./components/pages/BusinessesPage'));
-const MigrateGoogleReviewsPage = lazy(() => import('./components/pages/business/MigrateGoogleReviewsPage'));
 const CompleteBusinessRegistrationPage = lazy(() => import('./components/pages/business/CompleteBusinessRegistrationPage'));
 const AdminEditBusinessPage = lazy(() => import('./components/pages/admin/AdminEditBusinessPage'));
 const AdminCreateBusinessPage = lazy(() => import('./components/pages/admin/AdminCreateBusinessPage'));
-const AdminScrapingPage = lazy(() => import('./components/pages/admin/AdminScrapingPage'));
 const SupportPage = lazy(() => import('./components/pages/SupportPage'));
 const AdminBulkEditPage = lazy(() => import('./components/pages/admin/AdminBulkEditPage'));
 const AdminUsersPage = lazy(() => import('./components/pages/admin/AdminUsersPage'));
@@ -269,6 +267,17 @@ const PublicRedirector = () => {
   const newPath = `/${country.toLowerCase()}${location.pathname}${location.search}`;
 
   return <Navigate to={newPath} replace />;
+};
+
+// Direccion antigua de «Migrar opiniones de Google» (la importacion se retiro con
+// SerpAPI): lleva a «Mis negocios» en el idioma y el pais de la URL.
+const MigrateGoogleReviewsRedirect = () => {
+  const { pathname } = useLocation();
+  const segmentos = pathname.split('/').filter(Boolean);
+  const pais = segmentos.length === 3 ? segmentos[0] : null;
+  const { language } = useI18n();
+  const paths = pathTranslations[pais ? getLanguageForCountryCode(pais.toUpperCase()) : language] || pathTranslations.es;
+  return <Navigate to={`${pais ? `/${pais}` : ''}/${paths.myBusinesses}`} replace />;
 };
 
 // ScrollToTop component - scrolls to top on route change
@@ -566,7 +575,7 @@ const App = () => {
 
                                     <Route element={<BusinessRoute><Outlet /></BusinessRoute>}>
                                         {uniquePaths.myBusinesses?.map(p => <Route key={`root-myBusinesses-${p}`} path={p} element={<BusinessListPage />} />)}
-                                        {uniquePaths.migrateGoogleReviews?.map(p => <Route key={`root-migrateGoogleReviews-${p}`} path={p} element={<MigrateGoogleReviewsPage />} />)}
+                                        {uniquePaths.migrateGoogleReviews?.map(p => <Route key={`root-migrateGoogleReviews-${p}`} path={p} element={<MigrateGoogleReviewsRedirect />} />)}
                                         {/* Dashboard tree multilingüe: registra parent + children en
                                             todos los idiomas para que cualquier combo (p.ej. /business/dashboard/X/reviews)
                                             haga match. El LanguagePathValidator se encarga de bloquear
@@ -595,7 +604,8 @@ const App = () => {
                                         <Route path="pagos" element={<AdminPaymentsPage />} />
                                         <Route path="empresa/editar/:businessId" element={<AdminEditBusinessPage />} />
                                         <Route path="empresa/crear" element={<AdminCreateBusinessPage />} />
-                                        <Route path="scraping" element={<AdminScrapingPage />} />
+                                        {/* Pantalla retirada con SerpAPI: los marcadores antiguos van al panel */}
+                                        <Route path="scraping" element={<Navigate to="/admin/panel" replace />} />
                                         <Route path="empresas/editar-masivo" element={<AdminBulkEditPage />} />
                                         <Route path="usuarios" element={<AdminUsersPage />} />
                                         <Route path="usuarios/:userId" element={<AdminUserDetailPage />} />
@@ -665,7 +675,7 @@ const App = () => {
                                         {/* Business routes with country prefix */}
                                         <Route element={<BusinessRoute><Outlet /></BusinessRoute>}>
                                             {uniquePaths.myBusinesses?.map(p => <Route key={`country-myBusinesses-${p}`} path={p} element={<BusinessListPage />} />)}
-                                            {uniquePaths.migrateGoogleReviews?.map(p => <Route key={`country-migrateGoogleReviews-${p}`} path={p} element={<MigrateGoogleReviewsPage />} />)}
+                                            {uniquePaths.migrateGoogleReviews?.map(p => <Route key={`country-migrateGoogleReviews-${p}`} path={p} element={<MigrateGoogleReviewsRedirect />} />)}
                                             {/* Dashboard tree multilingüe bajo country prefix. Antes
                                                 sólo aceptaba paths en español, así que /us/business/dashboard/X
                                                 caía al 404. Ahora cada parent path se registra para todos
