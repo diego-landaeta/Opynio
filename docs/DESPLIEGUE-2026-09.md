@@ -13,6 +13,9 @@ Runbook para llevar a producción todo lo que hay en `feat/productos-resenables`
   sección 3 + `code_privado`), 19 funciones y el widget **v6.10.5**.
 - **Revisado de nuevo el 24/09 por la noche** contra el árbol de trabajo y con
   `SELECT`/`GET` a producción (resultados en cada sección). Nada aplicado.
+- **Diciembre de 2026:** se retiró la importación desde Google y TrustIndex. Sus diez
+  funciones ya no están en el repo y salen de los pasos de este documento (1.3 y 4.5).
+  Las reseñas importadas se conservan.
 - Al final: **[checklist de 1 página](#checklist-de-1-página)** para imprimir.
 
 > **Sección 0: B1–B4 resueltos en los ficheros (24/09, tarde)** y probados
@@ -71,7 +74,7 @@ Runbook para llevar a producción todo lo que hay en `feat/productos-resenables`
 6. Datos a corregir (sección 7 → `scripts/_datos-prod/01…03`), Dashboard
    (sección 8; el punto 1 es independiente y se puede hacer ya) y pruebas de
    humo (sección 9).
-7. Opcional y aparte: reparar el cron del scrapeo mensual (4.5).
+7. El cron del scrapeo mensual está retirado: no se repara ni se enciende (4.5).
 
 ---
 
@@ -350,7 +353,7 @@ confirma ningún pago), así que no se retira si el front nuevo ya está subido.
 | **B2** ✔ | **Resuelto 24/09.** `20260923120000_fix_security_guards.sql` fallaba entera por `CREATE TRIGGER … ON public.business_claims`, tabla que **no existe** en producción; al ir entre `BEGIN/COMMIT` no se aplicaba ningún arreglo de seguridad. | Reproducido en `opynio_prodlike`: `relation "public.business_claims" does not exist`. El resto de precondiciones se cumple (`claims`, `review_appeals`, los guards y `update_review_vote_counts` existen). | Hecho en el fichero: el trigger de `business_claims` va en un `DO` que solo actúa si `to_regclass('public.business_claims')` no es `NULL`. |
 | **B3** ✔ | **Resuelto 24/09.** `20260923220000_fix_admin_rpcs.sql` borraba `resolve_review_appeal(bigint, …)` y creaba una `(uuid, …)`; en producción `review_appeals.id`/`review_id` son **`bigint`** (compilaba y fallaba al primer uso). Además en prod **sí** existe `review_appeals.resolved_by` (en local no). | Columnas `bigint` y `resolved_by uuid` en prod; 0 apelaciones; el front no llama a esta RPC. | Hecho en el fichero: `p_appeal_id public.review_appeals.id%TYPE` y variable `review_id%TYPE`; solo se borra la sobrecarga cuyo tipo **no** coincide con `review_appeals.id` (en prod ninguna: `CREATE OR REPLACE` reescribe la de `bigint`); `resolved_by` se rellena con SQL dinámico solo si la columna existe. Probado: el admin resuelve con id `bigint`, la reseña pasa a `approved` y queda `resolved_by`. |
 | **B4** ✔ | **Resuelto 24/09** con la migración nueva **`20260924150000_drop_permissive_policies.sql`** (paso 3.18). Producción tiene políticas permisivas con otros nombres que anulaban (OR) los arreglos. | Presentes hoy en prod (7): `review_votes` «Authenticated users can insert votes» y «Users can update own votes»; `review_appeals` «Los usuarios pueden crear y ver sus apelaciones» (`ALL`: apelar lo ajeno y aprobarse la apelación); `storage.objects` «Business owners can upload logos» (cualquier dueño, cualquier ruta), «Authenticated users can upload avatars» (cualquier ruta) y las de UPDATE por `owner` «Business owners can update their own logo» / «Users can update their own avatar» (permitían **mover** un fichero propio a cualquier ruta, incluso de otro bucket). | La migración comprueba primero que existen las políticas que las sustituyen (si no, aborta con mensaje), borra las 7 con `IF EXISTS` y crea: UPDATE de votos con la misma regla que el INSERT, SELECT de apelaciones propias y UPDATE de imágenes de producto acotado a `productos/<empresa propia>/`. Sustituye al SQL suelto que había en 3.4, 3.8 y 3.10. |
-| **B5** ✔ | **Resuelto 24/09.** `generate-sitemap` está desplegada con `verify_jwt=false` y `supabase/config.toml` no la tenía. Con `verify_jwt=true`, `https://web.opynio.com/sitemap.xml` —que el proxy de la web sirve desde esta función, sin `Authorization`— respondería **401 a Google**. | `GET /functions`: `generate-sitemap` v54, `verify_jwt=false`. `config.toml` (24/09, noche): `[functions.generate-sitemap] verify_jwt = false`, igual que `stripe-webhook`, `monthly-rescrape-job` y `widget-proxy`. | Se despliega igualmente con `--no-verify-jwt` (redundante, por si acaso) y se verifica `/sitemap.xml` (4.3). |
+| **B5** ✔ | **Resuelto 24/09.** `generate-sitemap` está desplegada con `verify_jwt=false` y `supabase/config.toml` no la tenía. Con `verify_jwt=true`, `https://web.opynio.com/sitemap.xml` —que el proxy de la web sirve desde esta función, sin `Authorization`— respondería **401 a Google**. | `GET /functions`: `generate-sitemap` v54, `verify_jwt=false`. `config.toml` (24/09, noche): `[functions.generate-sitemap] verify_jwt = false`, igual que `stripe-webhook` y `widget-proxy`. | Se despliega igualmente con `--no-verify-jwt` (redundante, por si acaso) y se verifica `/sitemap.xml` (4.3). |
 | **B6** | **No usar `supabase db push`.** `supabase_migrations.schema_migrations` solo tiene 4 filas (`20260429205557`, `20260429214703`, `20260505182026`, `20260505192243`; siguen siendo 4 el 24/09 por la noche); las dos de mayo tienen versiones distintas de los ficheros del repo. El CLI se negaría o intentaría reaplicar. | Consulta a `schema_migrations`. | Aplicar cada fichero en **Dashboard → SQL Editor**, uno a uno, en el orden de la sección 3 (como indica `supabase/migrations/README.md`). |
 | **B7** | Hay **trabajo en curso de otros agentes** que entra en este mismo build (sección 5.1). | `git status`. | No hacer el build final hasta que terminen y `npm run verify` pase. |
 | **B8** ✔ | **Resuelto 24/09.** `scripts/_deploy-edge-multipart.cjs` solo subía `index.ts`: 11 funciones que importan `../_shared/` (y `stripe-webhook`, que ahora importa `./checkoutCompletion.ts`) habrían arrancado en **`BOOT_ERROR`**, y ponía `verify_jwt=true` por defecto. | El script ya sube los imports relativos de forma recursiva y lee `verify_jwt` de `config.toml`; `--dry-run` (sin API) lo enseña: `stripe-webhook` → 2 ficheros, `verify_jwt false [config.toml]`. | Vía principal: **`npx supabase functions deploy <nombre>`**. El script, como alternativa si el CLI falla. |
@@ -424,7 +427,6 @@ muestreo: `uniq_review_per_user_business`, las RPC de `20260824*`,
 | `widget-proxy` | v34 · `verify_jwt=false` · 24/08 | Autor vía RPC `widget_business_reviews`, widget de producto, `widget_version` = v6.10.5 | **Sí, después de 3.7 y de subir `widget.js`** (4.1). Sin esa RPC los widgets de los clientes se quedan **sin reseñas** (el error solo se registra) |
 | `generate-sitemap` | v54 · **false** · 25/02 | Fichas de producto | Sí, `verify_jwt=false` (`config.toml`; B5) |
 | `stripe-webhook` | v31 · false · 19/05 | Idempotencia (`processed_webhook_events`), alta en una transacción (`process_checkout_completion`, 31 parámetros: ya existe en prod), `Purchase` a Meta desde el servidor; nombre duplicado → «Nombre (2)»… (nunca un cobro sin empresa); con varias suscripciones solo la principal escribe el plan y `deleted` no baja a free si queda otra | **Paso 0** (urgente) |
-| `monthly-rescrape-job` | v15 · **true** · 25/02 | `verify_jwt=false` (`config.toml`) y exige `Authorization: Bearer <CRON_SECRET>` (comparación en tiempo constante; sin secreto configurado, 401), CORS restringido | Sí. `CRON_SECRET` **existe** en los secretos de prod. Desplegarla no arregla el cron que la llama (roto desde oct-2025): 4.5, opcional |
 | `meta-capi` | v1 · true · 19/05 | Lista blanca de eventos y hosts; **`Purchase` desde el cliente ya no se reenvía**: responde 200 `{"ok":true,"forwarded":false,"reason":"sent_server_side"}`. El `Purchase` lo manda `stripe-webhook` con el importe real y `event_id` = id de la sesión (Meta deduplica con el Pixel) | Sí (sección 4; el front actual no se entera: la llamada es *fire-and-forget*) |
 | `create-checkout-session` | v25 · true · 19/05 | **v25 exige `priceId`: todos los pagos fallan desde el 19/05.** La del repo acepta `plan`/`billingCycle`, códigos de error estables, una sola suscripción por usuario (409 → portal), `business_name_taken` antes de cobrar, `price_unavailable`, idempotencia con huella | **Paso 0** (urgente) |
 | `create-portal-session` | v21 · true · 06/05 | `return_url` → `/mis-negocios` (hoy `/empresa/panel/facturacion`, 404); códigos de error; `{ plan, billingCycle }` opcional → confirmación del cambio de plan con prorrateo | **Paso 0**, si apruebas el `return_url` |
@@ -433,19 +435,18 @@ muestreo: `uniq_review_per_user_business`, las RPC de `20260824*`,
 | `send-support-email` | v27 · true | Escapa HTML; email del usuario autenticado | Sí |
 | `send-notification-email` | **No existe** | Nueva (29/09): correo al usuario cuando soporte le responde y al dueño cuando se publica una reseña. Solo admin (`requireAdmin`) + CORS. Envía por `MAKE_WEBHOOK_URL` con `formType: 'notification'` y destinatario `to` | Sí, **después de 3.33**. Requiere el paso 8.x de Make (abajo). Respeta las preferencias de correo de 3.34 (desplegar la función de nuevo tras aplicarla). |
 | `repair-stripe-orphans` | v6 · true | CORS restringido | Sí |
-| `admin-rescrape-google-reviews`, `approve-and-process-now`, `instant-full-scrape`, `process-scraping-queue`, `serpapi-proxy`, `start-scraping-search`, `trustindex-scraper` | true | `requireAdmin` + CORS restringido (`_shared/`) | Sí |
-| `multi-source-reviews` | **No existe con ese nombre**: en prod está `multi-source-review` (singular, v12) | `requireAdmin` + CORS | Decidir: desplegarla crea una función **nueva** y la vieja sigue viva sin la comprobación de admin. El front no llama a ninguna de las dos. |
-| `trustindex-proxy` | **No desplegada** | `requireAdmin` + CORS | Opcional: el front no la llama. |
+| `admin-rescrape-google-reviews`, `approve-and-process-now`, `instant-full-scrape`, `monthly-rescrape-job`, `process-scraping-queue`, `serpapi-proxy`, `start-scraping-search`, `trustindex-scraper` | Desplegadas | **Retiradas del repo (diciembre de 2026)** | No |
+| `multi-source-reviews`, `trustindex-proxy` | No desplegadas (en prod está `multi-source-review`, en singular, v12) | **Retiradas del repo (diciembre de 2026)** | No |
 | `auto-migrate-slugs`, `instant-process-urls` | v7 / v34 | No están en el repo | No tocar. |
 
 `_shared/cors.ts` y `_shared/requireAdmin.ts` no se despliegan solos: el CLI los
 empaqueta dentro de cada función que los importa.
 
 Secretos en producción (solo nombres, releídos el 24/09 por la noche): están
-todos los que usa el código (`CRON_SECRET`, `INTERNAL_SECRET`, `SERPAPI_KEY`,
-`GEMINI_API_KEY`, `MAKE_WEBHOOK_URL`, `META_CAPI_TOKEN`, `STRIPE_SECRET_KEY`,
+todos los que usa el código (`CRON_SECRET`, `MAKE_WEBHOOK_URL`, `META_CAPI_TOKEN`, `STRIPE_SECRET_KEY`,
 `STRIPE_WEBHOOK_SIGNING_SECRET`, `SUPABASE_*`), salvo `SITE_URL`, que tiene
-*fallback* a `https://web.opynio.com`. No hay que crear ninguno.
+*fallback* a `https://web.opynio.com`. No hay que crear ninguno. `INTERNAL_SECRET`,
+`SERPAPI_KEY` y `GEMINI_API_KEY` ya no los lee ninguna función.
 
 ### 1.4 Auth
 
@@ -550,11 +551,9 @@ Guárdalo **fuera del repo** o en `scripts/_backup/` (los `scripts/_*` están en
    $bk  = 'C:\opynio-backup\funciones-2026-09-24'
    New-Item -ItemType Directory -Force $bk | Out-Null
    npx supabase init --workdir $bk
-   foreach ($f in 'widget-proxy','generate-sitemap','stripe-webhook','monthly-rescrape-job','meta-capi',
+   foreach ($f in 'widget-proxy','generate-sitemap','stripe-webhook','meta-capi',
                   'create-checkout-session','create-portal-session','send-invitation-email','send-support-email',
-                  'repair-stripe-orphans','admin-rescrape-google-reviews','approve-and-process-now',
-                  'instant-full-scrape','process-scraping-queue','serpapi-proxy','start-scraping-search',
-                  'trustindex-scraper') {
+                  'repair-stripe-orphans') {
      npx supabase functions download $f --project-ref $ref --workdir $bk
    }
    git -C C:\Proyectos\Opynio status --short supabase/functions   # debe seguir igual que antes
@@ -1259,25 +1258,22 @@ v6.5.5 de la copia.
 $ref = 'hvtrrhxeqrsnjxhngdsj'
 cd C:\Proyectos\Opynio
 Select-String -Path supabase\config.toml -Pattern '^\[functions\.' -Context 0,1
-#   Esperado: stripe-webhook, monthly-rescrape-job, widget-proxy y generate-sitemap, las 4 con verify_jwt = false
+#   Esperado: stripe-webhook, trial-ending-reminder, widget-proxy, generate-sitemap, send-auth-email y
+#   registrar-invitacion-externa, las 6 con verify_jwt = false
 # Si Docker no está arrancado, añade --use-api a cada deploy.
 
 # a) Widget: SOLO con 3.7 aplicada y DESPUÉS de 4.1 (widget.js v6.10.5 ya servido)
 npx supabase functions deploy widget-proxy          --project-ref $ref --no-verify-jwt
 # b) Sitemap: lo llama nginx sin Authorization (B5)
 npx supabase functions deploy generate-sitemap      --project-ref $ref --no-verify-jwt
-# c) Cron mensual: sin JWT, exige Authorization: Bearer <CRON_SECRET> (el cron está roto aparte: 4.5)
-npx supabase functions deploy monthly-rescrape-job  --project-ref $ref --no-verify-jwt
+# c) Retirado: era el cron mensual (4.5)
 # d) Invitaciones: SOLO con 3.2 y 3.17 (20260924140000) aplicadas; si no, cada envío falla
 npx supabase functions deploy send-invitation-email --project-ref $ref
 # e) El resto (verify_jwt = true). meta-capi deja de reenviar el Purchase del navegador (ver abajo)
-foreach ($f in 'meta-capi','send-support-email','send-notification-email','repair-stripe-orphans','admin-rescrape-google-reviews',
-               'approve-and-process-now','instant-full-scrape','process-scraping-queue','serpapi-proxy',
-               'start-scraping-search','trustindex-scraper') {
+foreach ($f in 'meta-capi','send-support-email','send-notification-email','repair-stripe-orphans') {
   npx supabase functions deploy $f --project-ref $ref
 }
 # f) Pagos: ya en el paso 0 (P.2). Repetir solo si esas carpetas cambiaron después.
-# Decisión aparte: multi-source-reviews (nueva) + borrar la vieja multi-source-review; trustindex-proxy.
 ```
 
 **`meta-capi`**: desde esta versión, un `Purchase` enviado por el navegador
@@ -1293,9 +1289,9 @@ compras.
 ### 4.3 Verificación
 
 ```powershell
-# 1. Versiones nuevas (antes: widget-proxy 34, generate-sitemap 54, monthly-rescrape-job 15, meta-capi 1,
+# 1. Versiones nuevas (antes: widget-proxy 34, generate-sitemap 54, meta-capi 1,
 #    send-invitation-email 5). verify_jwt en Dashboard → Edge Functions: desactivado en widget-proxy,
-#    generate-sitemap, stripe-webhook y monthly-rescrape-job; activado en el resto.
+#    generate-sitemap y stripe-webhook; activado en el resto.
 npx supabase functions list --project-ref $ref
 
 # 2. Widget: trae widget_version y nombres de autor
@@ -1313,12 +1309,9 @@ Select-String -Path $env:TEMP\sitemap.xml -Pattern '^<\?xml' -List              
 (Select-String -Path $env:TEMP\sitemap.xml -Pattern '<url>').Count                                 # >= 1287 (hoy); más tras cargar el catálogo
 
 # 4. CORS cerrado en funciones de admin: sin Access-Control-Allow-Origin para otro origen
-curl.exe -s -i -X OPTIONS "https://$ref.supabase.co/functions/v1/serpapi-proxy" -H "Origin: https://ejemplo.invalid" | Select-String "Access-Control-Allow-Origin"   # sin salida
+curl.exe -s -i -X OPTIONS "https://$ref.supabase.co/functions/v1/send-notification-email" -H "Origin: https://ejemplo.invalid" | Select-String "Access-Control-Allow-Origin"   # sin salida
 
-# 5. monthly-rescrape-job sin secreto → 401 de la PROPIA función (con verify_jwt=true respondería la pasarela, con otro texto)
-curl.exe -s -w "`n%{http_code}`n" -X POST "https://$ref.supabase.co/functions/v1/monthly-rescrape-job"   # {"error":"No autorizado"} y 401
-
-# 6. meta-capi: SOLO tras confirmar en (1) que meta-capi ya no es la v1 (la v1 reenviaría una compra falsa a Meta)
+# 5. meta-capi: SOLO tras confirmar en (1) que meta-capi ya no es la v1 (la v1 reenviaría una compra falsa a Meta)
 $anon = ((Select-String -Path .env -Pattern '^VITE_SUPABASE_ANON_KEY=(.*)$').Matches[0].Groups[1].Value).Trim('"',"'")
 Invoke-RestMethod -Method Post -Uri "https://$ref.supabase.co/functions/v1/meta-capi" -Headers @{ Authorization = "Bearer $anon" } `
   -ContentType 'application/json' -Body '{"event_name":"Purchase","event_id":"prueba-despliegue"}'
@@ -1338,110 +1331,24 @@ funcionara en 2.0.2, `node scripts/_get-deployed-code.cjs <slug>` descarga el
 paquete desplegado (solo `GET`) y de él se extrae el `index.ts` como en P.4.
 `widget.js`: 4.1.
 
-### 4.5 Opcional: reparar el cron del scrapeo mensual
+### 4.5 Retirado: el cron del scrapeo mensual
 
-No bloquea nada y **hoy no scrapearía nada**: 0 empresas tienen
-`is_selected_for_monthly_scrape = true`. Hazlo solo si quieres que el
-scrapeo mensual vuelva a funcionar. Requiere `monthly-rescrape-job` ya
-desplegada (4.2 c, `verify_jwt=false`) y `admin-rescrape-google-reviews` nueva
-(acepta la llamada interna con `X-Internal-Secret`).
+La tarea `monthly_rescrape` llamaba a `monthly-rescrape-job`, que ya no existe.
+**No se repara ni se enciende.** Puede seguir en la base, parada:
+`infra/cambio/tareas-encender.sql` la salta.
 
-**Estado el 24/09 (solo lectura):**
+Sigue valiendo el aviso sobre `pg_net`: al activarla empiezan a funcionar otras dos
+tareas, que conviene desactivar antes.
 
-- Job `monthly_rescrape` (id 1, `0 0 1 * *`, como `postgres`): falla cada mes
-  desde octubre de 2025; el último, el 01/09/2026, con
-  `schema "secrets" does not exist`. Su comando hace `net.http_post(…
-  'Authorization', 'Bearer ' || secrets.get('CRON_SECRET') …)`.
-- `pg_net` **no está instalada** (disponible, 0.14.0): no existe el esquema
-  `net`. No existe el esquema `secrets`. **Vault** está instalado con **0
-  secretos**. `CRON_SECRET` existe solo como secreto de Edge Functions, que el
-  SQL no puede leer (y su valor no se puede consultar: solo su hash).
-- Ninguna función ni trigger de la base usa `net.*`: activar `pg_net` solo
-  afecta a los 3 jobs que lo llaman (1, 5 y 6).
-
-**Riesgos:**
-
-1. **Activar `pg_net` despierta otros dos jobs** que hoy fallan a diario por
-   `schema "net" does not exist`:
-   - `auto-migrate-slugs-daily` (id 5, 03:00) llama a la función
-     `auto-migrate-slugs` (v7, **no está en el repo**). Su código (leído del
-     paquete desplegado) **cambia el slug —la URL— de hasta 10 empresas por
-     ejecución** cuyo slug no coincide con su `slugify(nombre)` (≈209 hoy) y
-     crea redirecciones. Hoy no llegaría a ejecutarse porque la función tiene
-     `verify_jwt=true` y el cron no manda `Authorization` (401), pero bastaría
-     con redesplegarla sin JWT. Rompe la regla de no cambiar URLs.
-   - `ping-sitemap-after-migration` (id 6, 04:00) llama a
-     `google.com/ping?sitemap=…`, que Google retiró en 2023: inútil.
-   → **Desactivar los dos antes** de activar `pg_net`.
-2. Hay que **generar un `CRON_SECRET` nuevo** (el actual no se puede leer) y
-   ponerlo en dos sitios: Vault y los secretos de Edge Functions. Solo lo usa
-   `monthly-rescrape-job` (buscado en el repo), así que cambiarlo no rompe nada
-   más.
-3. Dejar el secreto **en el comando** del job (en vez de en Vault) es más
-   simple pero lo expone: el texto del comando se ve en `cron.job`, en cada
-   fila de `cron.job_run_details` y en la pantalla de Cron del Dashboard.
-   Mejor Vault.
-4. Cuando alguien marque empresas para el scrapeo mensual, cada día 1 habrá
-   llamadas a SerpAPI (coste) y la función puede agotar su tiempo máximo si
-   son muchas.
-
-**Pasos** (SQL Editor, como `postgres`):
+- `auto-migrate-slugs-daily` (id 5) llama a `auto-migrate-slugs`, que **cambia el
+  slug —la URL— de hasta 10 empresas por ejecución**. Hoy la pasarela la rechaza
+  (401) porque la función exige JWT; bastaría con redesplegarla sin él.
+- `ping-sitemap-after-migration` (id 6) llama a un servicio que Google retiró en 2023.
 
 ```sql
--- 1. Desactivar los dos jobs que pg_net despertaría (reversible con active := true)
 SELECT cron.alter_job(jobid, active := false)
 FROM cron.job WHERE jobname IN ('auto-migrate-slugs-daily', 'ping-sitemap-after-migration');
-SELECT jobid, jobname, active FROM cron.job ORDER BY jobid;   -- 5 y 6 con active = false
-
--- 2. Activar pg_net (o Dashboard → Database → Extensions → pg_net)
-CREATE EXTENSION IF NOT EXISTS pg_net;
-
--- 3. Generar el secreto DENTRO de la base (no se teclea ni pasa por el chat) y guardarlo en Vault
-SELECT vault.create_secret(replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''),
-                           'cron_secret', 'Bearer de monthly-rescrape-job (cron monthly_rescrape)');
--- Mostrarlo UNA vez para copiarlo al paso 4 (no lo guardes en ningún fichero):
-SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name = 'cron_secret';
 ```
-
-4. Dashboard → Edge Functions → **Secrets** → editar `CRON_SECRET` y pegar ese
-   valor (sustituye al actual). Nada de `supabase secrets set` en la terminal
-   (queda en el historial).
-
-```sql
--- 5. Reescribir el job para leer el secreto de Vault (mismo nombre, horario y URL)
-SELECT cron.alter_job(
-  (SELECT jobid FROM cron.job WHERE jobname = 'monthly_rescrape'),
-  command := $cmd$
-    SELECT net.http_post(
-      url := 'https://hvtrrhxeqrsnjxhngdsj.supabase.co/functions/v1/monthly-rescrape-job',
-      headers := jsonb_build_object(
-        'Content-Type', 'application/json',
-        'Authorization', 'Bearer ' || (SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name = 'cron_secret')),
-      body := '{}'::jsonb,
-      timeout_milliseconds := 540000);
-  $cmd$);
-
--- 6. Probarlo ya (con 0 empresas marcadas no scrapea nada): mismo comando que el job
-SELECT net.http_post(
-  url := 'https://hvtrrhxeqrsnjxhngdsj.supabase.co/functions/v1/monthly-rescrape-job',
-  headers := jsonb_build_object('Content-Type', 'application/json',
-    'Authorization', 'Bearer ' || (SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name = 'cron_secret')),
-  body := '{}'::jsonb) AS request_id;
--- unos segundos después, con ese id:
-SELECT status_code, left(content::text, 200) FROM net._http_response WHERE id = <request_id>;
--- Esperado: 200 y {"success":true,"message":"No hay empresas seleccionadas."}
--- 401 = el CRON_SECRET de Edge Functions no coincide con el de Vault (repetir el paso 4)
-```
-
-7. El día 2 del mes siguiente: `SELECT status, return_message, start_time FROM
-   cron.job_run_details WHERE jobid = 1 ORDER BY start_time DESC LIMIT 1;` →
-   `succeeded`.
-
-**Vuelta atrás:** restaurar el comando original del job (está en el volcado de
-2.0.2, o en `cron.job` antes del paso 5: guárdalo), `SELECT cron.alter_job(…,
-active := true)` de 5 y 6 **solo** si se quieren de vuelta,
-`DELETE FROM vault.secrets WHERE name = 'cron_secret';` y, si nada más lo usa,
-`DROP EXTENSION pg_net;`. El `CRON_SECRET` nuevo puede quedarse.
 
 Aparte, `monthly_ai_credit_reset` (id 4) falla a diario (`column
 "ai_credits_last_reset" does not exist` en `businesses`): fuera de alcance
@@ -1466,7 +1373,6 @@ pasa):
 - `services/geminiService.ts` (IA del navegador desactivada con
   `AI_ENABLED = false` fijo; no lee ninguna clave: ver 2.0.1).
 - `components/pages/ExplorePage.tsx`, `components/pages/SearchResultsPage.tsx`.
-- `supabase/functions/monthly-rescrape-job/index.ts` (se despliega en 4.2).
 - Otros nuevos: `services/translateService.ts`, `utils/businessOwnership.ts`,
   `utils/plural.ts`, `utils/reviewDisplay.ts`.
 
@@ -1816,17 +1722,14 @@ No lo arregla este despliegue; conviene saberlo.
      instalar) y **Vault está vacío** (0 secretos). `CRON_SECRET` sí existe, pero
      solo como secreto de Edge Functions, que el SQL no puede leer. Último
      scrapeo: 17/10/2025; hay 0 empresas marcadas para el scrapeo mensual.
-     Desplegar la función (y su `verify_jwt=false`) **no lo arregla**: haría
-     falta activar `pg_net`, guardar `CRON_SECRET` en Vault y reescribir el job
-     para leerlo de `vault.decrypted_secrets`. **Procedimiento opcional, con sus
-     riesgos: 4.5.** (Releído el 24/09 por la noche: sigue igual; última
+     **No se repara:** la función se retiró en diciembre de 2026 (4.5). (Releído el 24/09 por la noche: sigue igual; última
      ejecución fallida el 01/09/2026.)
    - `monthly_ai_credit_reset`: falla a diario (`column "ai_credits_last_reset"
      does not exist` en `businesses`).
    - `auto-migrate-slugs-daily` y `ping-sitemap-after-migration`: fallan
      (`schema "net" does not exist`: `pg_net` no está activada). **Ojo si se
      activa `pg_net`**: el primero llama a una función que cambia slugs (URLs)
-     de empresas existentes; desactivarlos antes (4.5, riesgo 1).
+     de empresas existentes; desactivarlos antes (4.5).
 2. **`approve_pending_reviews_hourly`** aprueba cada hora las reseñas
    `pending` con más de 24 h (`approve_old_pending_reviews()`). Por eso hay 0
    pendientes. Con la cola de moderación ya visible, decidir si se mantiene: hoy
@@ -1907,9 +1810,9 @@ ejecución. **Si algo no da lo esperado: parar** y mirar la sección indicada.
 **Funciones y widget (4)**
 
 - [ ] 4.1 `check:widget` + `new Function` → subir **solo** `public/widget.js` → la web sirve v6.10.5
-- [ ] 4.2 a `widget-proxy` · b `generate-sitemap` · c `monthly-rescrape-job` (las 3 con `--no-verify-jwt`)
+- [ ] 4.2 a `widget-proxy` · b `generate-sitemap` (las 2 con `--no-verify-jwt`)
 - [ ] 4.2 d `send-invitation-email` (3.17 ya aplicada) · e el resto (`meta-capi`, `send-support-email`, admin…)
-- [ ] 4.3 versiones · `widget_version` v6.10.5 · sitemap 200 (≥ 1.287) · CORS cerrado · monthly 401 · meta-capi `forwarded False`
+- [ ] 4.3 versiones · `widget_version` v6.10.5 · sitemap 200 (≥ 1.287) · CORS cerrado · meta-capi `forwarded False`
 
 **Front (5)**
 
@@ -1940,9 +1843,5 @@ ejecución. **Si algo no da lo esperado: parar** y mirar la sección indicada.
 **Pruebas de humo (9)**
 
 - [ ] Todas las casillas de la sección 9
-
-**Opcional · cron mensual (4.5)**
-
-- [ ] Jobs 5 y 6 desactivados → `pg_net` → secreto en Vault → `CRON_SECRET` en Edge Functions → `alter_job` → prueba 200
 
 Fin: ______ · Incidencias: ____________________________________________
