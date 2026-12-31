@@ -13,6 +13,8 @@ CERRADO="${CERRADO_FICHERO:-/var/www/api.opynio.com/CERRADO}"
 WEB="${WEB_URL:-https://web.opynio.com}"
 SALUD_VPS="${SALUD_VPS:-http://127.0.0.1:8300/functions/v1/generate-sitemap}"
 FICHEROS="index.html widget.js"
+# Se pregunta a este nginx, sin pasar por Cloudflare: guarda widget.js hasta 4 horas y daría el viejo.
+DIRECTO="${DIRECTO---resolve web.opynio.com:443:127.0.0.1}"
 
 fallo() { echo "ALTO: $*" >&2; exit 1; }
 actual() { basename "$(readlink "$ORIGEN/actual" 2>/dev/null || echo ninguno)"; }
@@ -79,9 +81,9 @@ nginx -t 2>/dev/null
 nginx -s reload
 poner_web "$destino"
 sleep 1
-curl -fsS --max-time 10 "$WEB/widget.js" | cmp -s - "$DIST/widget.js"
+curl -fsS $DIRECTO --max-time 10 "$WEB/widget.js" | cmp -s - "$DIST/widget.js"
 # grep -c y no -q: -q corta a la primera línea, curl falla al seguir escribiendo y con pipefail parecería una avería.
-mapa_bien() { curl -fsS --max-time 30 "$WEB/sitemap.xml" 2>/dev/null | grep -c '<loc>' >/dev/null; }
+mapa_bien() { curl -fsS $DIRECTO --max-time 30 "$WEB/sitemap.xml" 2>/dev/null | grep -c '<loc>' >/dev/null; }
 if [ "$destino" = vps ]; then
   mapa_bien
 elif ! mapa_bien; then
